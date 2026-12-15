@@ -44,6 +44,11 @@
           <li><span>🚕</span><span>Kampüs durağından arabayla ~4 dk (4,1 km) <span class="tahmini">tahmini</span></span></li>
           <li><span>⭐</span><span>Google: <strong>4,2</strong> / 5 · 387 yorum</span></li>
         </ul>
+        <section class="hava hava--mekan" data-lat="41.1610" data-lng="29.5904" data-ad="Ahmetli" aria-live="polite" hidden>
+          <h2>Şu an Ahmetli'de</h2>
+          <p class="hava-satir"></p>
+          <p class="hava-kaynak"></p>
+        </section>
       </div>
     </section>
   </div>
@@ -57,31 +62,51 @@
         <h2><span class="kutu-no">1</span> Okuldan arabasız ulaşım</h2>
         <p class="uyari-not">📍 <strong>Başlangıç noktası:</strong> kampüsün önündeki <strong>Işık Üniversitesi Kampüsü</strong> otobüs durağı (Şile yönü, durak kodu 202232). Tüm süre ve mesafeler bu duraktan hesaplanmış tahminlerdir; trafik ve bekleme dahil değildir.</p>
 
-        <div class="secenek">
-          <h3>🚕 Taksi <span class="sure">~4 dk · 4,1 km</span></h3>
-          <p><strong>Şile Taksi</strong> (Terminal Meydanı No:10): <a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p>
-          <p class="not">Google Haritalar'da kampüs çevresinde kayıtlı tek taksi durağı bu. Durak Şile merkezde olduğu için taksinin kampüs durağına gelmesi ~9 dk (10,3 km) sürer. <span class="tahmini">tahmini</span></p>
-        </div>
-        <div class="secenek">
-          <h3>🚌 Otobüs <span class="sure">~7 dk + bekleme</span></h3>
-          <ol class="adimlar">
-            <li><strong>Işık Üniversitesi Kampüsü</strong> durağında (Şile yönü, durak kodu 202232) <strong>Şile yönüne</strong> giden <span class="hat">139</span> <span class="hat">139A</span> <span class="hat">139T</span> otobüslerinden birine bin.</li>
-            <li><strong>Kumbaba Sapağı</strong> durağında in (durak kodu 202262). Yolculuk ~4 dk; ara duraklarla biraz daha uzun sürebilir. <span class="tahmini">tahmini</span></li>
-            <li>Duraktan mekana yürü: yaklaşık 200 m, ~3 dk. <span class="tahmini">tahmini</span></li>
-          </ol>
-          <p class="not"><strong>Sefer sıklığı</strong> (İETT planı, Şile yönü):<br>
-            <span class="hat">139T</span> hafta içi 22 sefer, 06:20–19:10, ortalama ~37 dk'da bir · Cumartesi ve Pazar 17 sefer, 06:25–19:00, ortalama ~47 dk'da bir<br>
-            <span class="hat">139A</span> her gün 11 sefer, 06:30–20:30, ortalama ~84 dk'da bir<br>
-            <span class="hat">139</span> her gün 4 sefer: 12:00, 14:00, 18:30, 22:15<br>
-            Saatler hattın ilk durağından (139T Tepeüstü, 139A Üsküdar, 139 Üsküdar) kalkış saatidir; otobüs kampüs durağından daha sonra geçer. Tüm saatler: <a href="https://iett.istanbul/RouteDetail?hkod=139T">İETT 139T</a> · <a href="https://iett.istanbul/RouteDetail?hkod=139A">İETT 139A</a> · <a href="https://iett.istanbul/RouteDetail?hkod=139">İETT 139</a></p>
-          <p class="not"><strong>Dönüş:</strong> Şile'den kalkan son <span class="hat">139T</span> (Tedaş Önü) hafta içi <strong>21:00</strong>, hafta sonu 20:50. <span class="hat">139A</span> dönüşte Ağva'dan kalkar (son kalkış her gün 20:00); Şile'den geçiş saati İETT planında yok.</p>
-          <p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=41.168286,29.558893&amp;destination=Umut%20Kebap&amp;destination_place_id=ChIJZ4E2Wk8znkAROp6FepvUgjY&amp;travelmode=transit">Kampüs durağından toplu taşıma tarifini Google Maps'te aç →</a></p>
-        </div>
-        <div class="secenek">
-          <h3>🚶 Yürüyüş <span class="sure">~43 dk · 3,2 km</span></h3>
-          <p>Hava güzelse yürünebilir, ama yol uzun. Akşam dönüşlerinde otobüs veya taksi daha uygun.</p>
-          <p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=41.168286,29.558893&amp;destination=Umut%20Kebap&amp;destination_place_id=ChIJZ4E2Wk8znkAROp6FepvUgjY&amp;travelmode=walking">Kampüs durağından yürüyüş tarifini Google Maps'te aç →</a></p>
-        </div>
+        <details class="pencere secenek secenek--taksi">
+          <summary>
+            <h3>🚕 Taksi <span class="sure">~4 dk · 4,1 km</span></h3>
+            <div class="pencere-ozet"><p><strong>Şile Taksi</strong>: <a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <p><strong>Şile Taksi</strong>, Terminal Meydanı No:10.</p>
+            <p class="not">Google Haritalar'da kampüs çevresinde kayıtlı tek taksi durağı bu. Durak Şile merkezde olduğu için taksinin kampüs durağına gelmesi ~9 dk (10,3 km) sürer. <span class="tahmini">tahmini</span></p>
+          </div>
+        </details>
+        <details class="pencere secenek secenek--otobus">
+          <summary>
+            <h3>🚌 Otobüs <span class="sure">~7 dk + bekleme</span></h3>
+            <div class="pencere-ozet"><p><span class="hat">139</span> <span class="hat">139A</span> <span class="hat">139T</span> ile <strong>Kumbaba Sapağı</strong> durağında in, ~3 dk yürü</p>
+            <p class="canli-ozet" data-hatlar="139,139A,139T" hidden></p>
+            <p class="canli-yedek">Şile'den son <span class="hat">139T</span> dönüşü: hafta içi 21:00, hafta sonu 20:50</p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <ol class="adimlar">
+              <li><strong>Işık Üniversitesi Kampüsü</strong> durağında (Şile yönü, durak kodu 202232) <strong>Şile yönüne</strong> giden <span class="hat">139</span> <span class="hat">139A</span> <span class="hat">139T</span> otobüslerinden birine bin.</li>
+              <li><strong>Kumbaba Sapağı</strong> durağında in (durak kodu 202262). Yolculuk ~4 dk; ara duraklarla biraz daha uzun sürebilir. <span class="tahmini">tahmini</span></li>
+              <li>Duraktan mekana yürü: yaklaşık 200 m, ~3 dk. <span class="tahmini">tahmini</span></li>
+            </ol>
+            <p class="not"><strong>Sefer sıklığı</strong> (İETT planı, Şile yönü):<br>
+              <span class="hat">139T</span> hafta içi 22 sefer, 06:20–19:10, ortalama ~37 dk'da bir · Cumartesi ve Pazar 17 sefer, 06:25–19:00, ortalama ~47 dk'da bir<br>
+              <span class="hat">139A</span> her gün 11 sefer, 06:30–20:30, ortalama ~84 dk'da bir<br>
+              <span class="hat">139</span> her gün 4 sefer: 12:00, 14:00, 18:30, 22:15<br>
+              Saatler hattın ilk durağından (139T Tepeüstü, 139A Üsküdar, 139 Üsküdar) kalkış saatidir; otobüs kampüs durağından daha sonra geçer. Tüm saatler: <a href="https://iett.istanbul/RouteDetail?hkod=139T">İETT 139T</a> · <a href="https://iett.istanbul/RouteDetail?hkod=139A">İETT 139A</a> · <a href="https://iett.istanbul/RouteDetail?hkod=139">İETT 139</a></p>
+            <p class="not"><strong>Dönüş:</strong> Şile'den kalkan son <span class="hat">139T</span> (Tedaş Önü) hafta içi <strong>21:00</strong>, hafta sonu 20:50. <span class="hat">139A</span> dönüşte Ağva'dan kalkar (son kalkış her gün 20:00); Şile'den geçiş saati İETT planında yok.</p>
+            <div class="canli-sefer" data-hatlar="139,139A,139T" hidden></div>
+            <p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=41.168286,29.558893&amp;destination=Umut%20Kebap&amp;destination_place_id=ChIJZ4E2Wk8znkAROp6FepvUgjY&amp;travelmode=transit">Kampüs durağından toplu taşıma tarifini Google Maps'te aç →</a></p>
+          </div>
+        </details>
+        <details class="pencere secenek secenek--yuru">
+          <summary>
+            <h3>🚶 Yürüyüş <span class="sure">~43 dk · 3,2 km</span></h3>
+            <div class="pencere-ozet"><p>Hava güzelse yürünebilir, ama yol uzun. Akşam dönüşlerinde otobüs veya taksi daha uygun.</p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=41.168286,29.558893&amp;destination=Umut%20Kebap&amp;destination_place_id=ChIJZ4E2Wk8znkAROp6FepvUgjY&amp;travelmode=walking">Kampüs durağından yürüyüş tarifini Google Maps'te aç →</a></p>
+          </div>
+        </details>
       </section>
 
       <!-- ===== 2. Konum ===== -->
@@ -166,5 +191,10 @@
       </div>
     </div>
   </footer>
+  <script src="../js/hesap.js" defer></script>
+  <script src="../js/seferler.js" defer></script>
+  <script src="../js/bolgeler.js" defer></script>
+  <script src="../js/canli.js" defer></script>
+  <script src="../js/site.js" defer></script>
 </body>
 </html>

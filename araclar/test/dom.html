@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>Şile Rehberi DOM testleri</title></head>
+<body>
+  <!-- Sitenin parçası değil. index.html ve bir mekan sayfasını çerçevede açıp JS davranışını dener.
+       Edge/Chrome'da --allow-file-access-from-files ile çalıştırılmalı (file:// çerçeve erişimi). -->
+  <pre id="sonuc"></pre>
+  <iframe id="ana" src="../../index.html" width="400" height="300"></iframe>
+  <iframe id="mekan" src="../../mekanlar/coffee-factory.html" width="400" height="300"></iframe>
+  <script>
+  var satirlar = [], gecen = 0, kalan = 0;
+  function test(ad, fn) {
+    try { fn(); gecen++; satirlar.push('GECTI: ' + ad); }
+    catch (e) { kalan++; satirlar.push('KALDI: ' + ad + ' -> ' + e.message); }
+  }
+  function esit(g, b) { g = JSON.stringify(g); b = JSON.stringify(b); if (g !== b) throw new Error('beklenen ' + b + ', gelen ' + g); }
+
+  function anaTestleri(d, w) {
+    function ara(q) { var i = d.getElementById('ara'); i.value = q; i.dispatchEvent(new w.Event('input')); }
+    function gorunenBolumler() { return [].filter.call(d.querySelectorAll('section.kategori'), function (b) { return !b.hidden; }).map(function (b) { return b.id; }); }
+    function gorunenKartlar() { return [].filter.call(d.querySelectorAll('.kart'), function (k) { return !k.hidden && !k.closest('section').hidden; }).length; }
+
+    test('araç çubuğu açık', function () { esit(d.querySelector('.arac-cubugu').hidden, false); });
+    test('arama eşleşmez: sonuç yok', function () { ara('zzzqqq'); esit([gorunenBolumler(), d.getElementById('sonuc-yok').hidden], [[], false]); });
+    test('arama türkçe: "sile feneri"', function () { ara('sile feneri'); esit([gorunenBolumler(), gorunenKartlar()], [['gezi'], 1]); });
+    test('arama temizlenince hepsi', function () { ara(''); esit([gorunenBolumler().length, d.getElementById('sonuc-yok').hidden], [6, true]); });
+    test('sırala puan: kategori içinde azalan', function () {
+      var s = d.getElementById('sirala'); s.value = 'puan'; s.dispatchEvent(new w.Event('change'));
+      [].forEach.call(d.querySelectorAll('ul.kartlar'), function (ul) {
+        var p = [].map.call(ul.children, function (k) { return +k.dataset.puan; });
+        esit(p, p.slice().sort(function (a, b) { return b - a; }));
+      });
+    });
+    test('sırala varsayılan: ilk sıra geri', function () {
+      var s = d.getElementById('sirala'); s.value = 'varsayilan'; s.dispatchEvent(new w.Event('change'));
+      esit(d.querySelector('ul.kartlar').firstElementChild.dataset.sira, '1');
+    });
+    test('sefer kutusu dolu', function () {
+      var k = d.querySelector('.canli-sefer'), t = k.textContent;
+      esit([k.hidden, /^Şu an \S+ \d\d:\d\d · İETT planı/.test(t), /undefined|NaN/.test(t), k.querySelectorAll('li').length], [false, true, false, 3]);
+    });
+    test('sefer kutusu her dakika okunmaz (aria-live yok)', function () { esit(d.querySelector('.canli-sefer').hasAttribute('aria-live'), false); });
+
+    // Okuldan çıkarken: küçük (kapalı) pencereler, özetinde kritik bilgi
+    test('ulaşım kartları kapalı pencere', function () {
+      esit([].map.call(d.querySelectorAll('#ulasim .bilgi'), function (b) { return b.tagName + (b.open ? ':acik' : ':kapali'); }), ['DETAILS:kapali', 'DETAILS:kapali', 'DETAILS:kapali']);
+    });
+    test('başlangıç özeti: durak kodu', function () { esit(/202232/.test(d.querySelector('.bilgi--baslangic summary').textContent), true); });
+    test('taksi özeti: telefon bağlantısı', function () { esit(!!d.querySelector('.bilgi--taksi summary a[href="tel:+902167112127"]'), true); });
+    test('otobüs özeti: canlı sıradaki + son dönüş', function () {
+      var o = d.querySelector('.bilgi--otobus summary .canli-ozet'), t = o.textContent;
+      esit([o.hidden, /Sıradaki: \S+ \d\d:\d\d|başka planlı kalkış yok/.test(t), /son dönüş/i.test(t), /undefined|NaN/.test(t)], [false, true, true, false]);
+    });
+    test('otobüs özeti: JS varken yedek satır gizli', function () { esit(d.querySelector('.bilgi--otobus summary .canli-yedek').hidden, true); });
+    test('sefer sıklığı özette değil, içeride', function () { esit(/Sefer sıklığı/.test(d.querySelector('.bilgi--otobus summary').textContent), false); });
+  }
+
+  function mekanTestleri(d) {
+    test('mekan: ulaşım seçenekleri kapalı pencere', function () {
+      esit([].map.call(d.querySelectorAll('#ulasim .secenek'), function (s) { return s.tagName + (s.open ? ':acik' : ':kapali'); }), ['DETAILS:kapali', 'DETAILS:kapali', 'DETAILS:kapali']);
+    });
+    test('mekan: taksi özeti telefon + süre', function () {
+      var s = d.querySelector('#ulasim .secenek--taksi summary');
+      esit([!!s.querySelector('a[href^="tel:"]'), /~\d+ dk/.test(s.textContent)], [true, true]);
+    });
+    test('mekan: otobüs özeti inilecek durak + canlı satır', function () {
+      var s = d.querySelector('#ulasim .secenek--otobus summary');
+      esit([/Kumbaba Sapağı/.test(s.textContent), s.querySelector('.canli-ozet').hidden, /Sefer sıklığı/.test(s.textContent)], [true, false, false]);
+    });
+  }
+
+  var yuklenen = 0;
+  function hazir() {
+    if (++yuklenen < 2) return;
+    setTimeout(function () {
+      var a = document.getElementById('ana'), m = document.getElementById('mekan');
+      anaTestleri(a.contentDocument, a.contentWindow);
+      mekanTestleri(m.contentDocument);
+      satirlar.push('SONUC: ' + gecen + ' gecti, ' + kalan + ' kaldi');
+      document.getElementById('sonuc').textContent = satirlar.join('\n');
+    }, 300);
+  }
+  document.getElementById('ana').addEventListener('load', hazir);
+  document.getElementById('mekan').addEventListener('load', hazir);
+  </script>
+</body>
+</html>

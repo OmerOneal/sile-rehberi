@@ -46,6 +46,11 @@
           <li><span>🚕</span><span>Kampüs durağından arabayla ~11 dk (8,3 km) <span class="tahmini">tahmini</span></span></li>
           <li><span>⭐</span><span>Google: <strong>4,5</strong> / 5 · 114 yorum</span></li>
         </ul>
+        <section class="hava hava--mekan" data-lat="41.1227" data-lng="29.5905" data-ad="Karamandere" aria-live="polite" hidden>
+          <h2>Şu an Karamandere'de</h2>
+          <p class="hava-satir"></p>
+          <p class="hava-kaynak"></p>
+        </section>
       </div>
     </section>
   </div>
@@ -59,20 +64,39 @@
         <h2><span class="kutu-no">1</span> Okuldan arabasız ulaşım</h2>
         <p class="uyari-not">📍 <strong>Başlangıç noktası:</strong> kampüsün önündeki <strong>Işık Üniversitesi Kampüsü</strong> otobüs durağı (Şile yönü, durak kodu 202232). Tüm süre ve mesafeler bu duraktan hesaplanmış tahminlerdir; trafik ve bekleme dahil değildir.</p>
 
-        <div class="secenek">
-          <h3>🚕 Taksi <span class="sure">~11 dk · 8,3 km</span></h3>
-          <p><strong>Şile Taksi</strong> (Terminal Meydanı No:10): <a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p>
-          <p class="not">Google Haritalar'da kampüs çevresinde kayıtlı tek taksi durağı bu. Durak Şile merkezde olduğu için taksinin kampüs durağına gelmesi ~9 dk (10,3 km) sürer. <span class="tahmini">tahmini</span></p>
-        </div>
-        <div class="secenek">
-          <h3>🚌 Toplu taşıma</h3>
-          <p>Kampüsten geçen <span class="hat">139</span> <span class="hat">139A</span> <span class="hat">139T</span> hatlarının en yakın durağı bu mekana yaklaşık 7,7 km uzakta. Bu yüzden bu hatlarla pratik bir bağlantı yok. Taksi öneriyoruz.</p>
-          <p class="not">Bölgeye giden başka hat veya dolmuş: <span class="dogrulanacak">[DOĞRULANACAK]</span></p>
-          <p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=41.168286,29.558893&amp;destination=%C5%9Eile%20Atv%20Safari%20Sakl%C4%B1g%C3%B6l&amp;destination_place_id=ChIJ_y2PYbctnkAR4KehJPPvOH8&amp;travelmode=transit">Güncel toplu taşıma seçeneklerini Google Maps'te kontrol et →</a></p>
-        </div>        <div class="secenek">
-          <h3>🚶 Yürüyüş</h3>
-          <p>Yürüme mesafesi değil: kampüs durağından yaklaşık 9,7 km (~131 dk). <span class="tahmini">tahmini</span></p>
-        </div>
+        <details class="pencere secenek secenek--taksi">
+          <summary>
+            <h3>🚕 Taksi <span class="sure">~11 dk · 8,3 km</span></h3>
+            <div class="pencere-ozet"><p><strong>Şile Taksi</strong>: <a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <p><strong>Şile Taksi</strong>, Terminal Meydanı No:10.</p>
+            <p class="not">Google Haritalar'da kampüs çevresinde kayıtlı tek taksi durağı bu. Durak Şile merkezde olduğu için taksinin kampüs durağına gelmesi ~9 dk (10,3 km) sürer. <span class="tahmini">tahmini</span></p>
+          </div>
+        </details>
+        <details class="pencere secenek secenek--otobus">
+          <summary>
+            <h3>🚌 Toplu taşıma</h3>
+            <div class="pencere-ozet"><p>Kampüsten geçen hatlarla pratik bağlantı yok: taksi öneriyoruz.</p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <p>Kampüsten geçen <span class="hat">139</span> <span class="hat">139A</span> <span class="hat">139T</span> hatlarının en yakın durağı bu mekana yaklaşık 7,7 km uzakta. Bu yüzden bu hatlarla pratik bir bağlantı yok. Taksi öneriyoruz.</p>
+            <p class="not">Bölgeye giden başka hat veya dolmuş: <span class="dogrulanacak">[DOĞRULANACAK]</span></p>
+            <p><a href="https://www.google.com/maps/dir/?api=1&amp;origin=41.168286,29.558893&amp;destination=%C5%9Eile%20Atv%20Safari%20Sakl%C4%B1g%C3%B6l&amp;destination_place_id=ChIJ_y2PYbctnkAR4KehJPPvOH8&amp;travelmode=transit">Güncel toplu taşıma seçeneklerini Google Maps'te kontrol et →</a></p>
+          </div>
+        </details>
+        <details class="pencere secenek secenek--yuru">
+          <summary>
+            <h3>🚶 Yürüyüş</h3>
+            <div class="pencere-ozet"><p>Yürüme mesafesi değil (~9,7 km).</p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <p>Kampüs durağından yaklaşık 9,7 km (~131 dk). <span class="tahmini">tahmini</span></p>
+          </div>
+        </details>
       </section>
 
       <!-- ===== 2. Konum ===== -->
@@ -157,5 +181,10 @@
       </div>
     </div>
   </footer>
+  <script src="../js/hesap.js" defer></script>
+  <script src="../js/seferler.js" defer></script>
+  <script src="../js/bolgeler.js" defer></script>
+  <script src="../js/canli.js" defer></script>
+  <script src="../js/site.js" defer></script>
 </body>
 </html>

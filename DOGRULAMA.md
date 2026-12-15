@@ -62,11 +62,23 @@ Notlar:
 - **Ek mekanlar** (kullanıcının listesi dışında, kategorileri doldurmak için): Şile Kalesi, Balkon Burger; Özel Günler & Aktivite için Şile ATV Safari Saklıgöl, Kilimli Koyu Trekking Parkuru, Hacılı Şelalesi.
 - **Aktiviteler:** fiyat, çalışma saati ve parkur uzunluğu doğrulanmadı ve sitede yazılmadı.
 
+## Canlı ve hesaplanan veri (JavaScript, 15.12.2026)
+
+Bu değerler sayfada saklanmaz; ziyaretçinin tarayıcısı sayfa açılınca hesaplar veya çeker. Veri gelmezse kutu hiç görünmez.
+
+| Alan | Kaynak | Not |
+|---|---|---|
+| Hava (sıcaklık, hissedilen, hava durumu, rüzgâr) | Open-Meteo Forecast API, `https://api.open-meteo.com/v1/forecast` (`current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m`) | Lisans CC BY 4.0; kutuda "Kaynak: Open-Meteo.com" ve verinin saati yazılır. Tarayıcıda 15 dk önbelleklenir (sessionStorage). |
+| Dalga yüksekliği | Open-Meteo Marine API, `https://marine-api.open-meteo.com/v1/marine` (`current=wave_height`) | Nokta: Şile Feneri koordinatı (google.json). API bunu en yakın deniz ızgarasına bağlar (~41.29, 29.71; kıyıdan ~14 km açık). Bu yüzden yalnız ana sayfada bir kez, "Şile açıklarında" diye gösterilir. |
+| Hava bölgeleri (mahalleler) | Mahalle adı: mekan adresindeki "… Mah." parçası (uret.ps1). Koordinat: o mahalledeki mekanların Google koordinatlarının ortalaması (`js/bolgeler.js`) | Open-Meteo yakın noktaları aynı ızgaraya bağlar; aynı ızgaraya düşen mahalleler ana sayfada tek satırda birleştirilir (15.12.2026: Kumbaba + Ahmetli + Çavuş, Balibey + Hacı Kasım). |
+| "Sıradaki kalkış" ve "son dönüş" | `araclar/veri/seferler.csv` (İETT planı) → `js/seferler.js` | Planlı saat, hattın ilk durağından kalkış; İstanbul saatine göre hesaplanır. Resmi tatil planları veride yok. |
+
 ## Görseller
 
 | Dosya | Kaynak | Lisans |
 |---|---|---|
 | resimler/*.jpeg | proje ekibi | – |
+| resimler/ek/sile-kalesi-fenerden.jpg (ana sayfa kapağı; Commons 1920 px küçük kopyası, JPEG %82 ile yeniden sıkıştırıldı) | https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi_from_%C5%9Eile_Feneri,_%C5%9Eile,_%C4%B0stanbul_Turkey_2025.jpg (Zach1055, 08.06.2025) | CC BY-SA 4.0 |
 | resimler/ek/sile-kalesi-1.jpg | https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi.jpg (Fatih Ahıskalı) | CC BY-SA 4.0 |
 | resimler/ek/sile-kalesi-2.jpg | https://commons.wikimedia.org/wiki/File:%C5%9Eile_kalesi_1.jpg (Justinianus) | CC BY-SA 4.0 |
 | resimler/ek/sakligol-1.jpg (ATV sayfası; gölün kendisi, ATV'ler değil) | https://commons.wikimedia.org/wiki/File:%C5%9Eile_Sakl%C4%B1g%C3%B6l_01.jpg (Justinianus) | CC BY-SA 4.0 |

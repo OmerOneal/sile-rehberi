@@ -30,14 +30,16 @@
         <p>Işık Üniversitesi öğrencileri için Şile'de kahve, yemek ve gezi rehberi. Her mekanda arabasız ulaşım, konum, Google puanı ve öne çıkan yorumlar.</p>
         <nav aria-label="Kategoriler">
           <ul class="cipler">
-            <li class="kat-kahve"><a href="#kahve">☕ Kahve &amp; Tatlı</a></li>
-            <li class="kat-restoran"><a href="#restoran">🍽️ Restoran &amp; Ocakbaşı</a></li>
-            <li class="kat-pub"><a href="#pub">🍻 Pub &amp; Lounge</a></li>
-            <li class="kat-hizli"><a href="#hizli">🍔 Hızlı Yemek</a></li>
-            <li class="kat-gezi"><a href="#gezi">🌲 Gezi &amp; Doğa</a></li>
-            <li class="kat-ozel"><a href="#ozel">✨ Özel Günler &amp; Aktivite</a></li>
+            <li class="kat-tumu" hidden><a href="#mekanlar">Tümü</a></li>
+            <li class="kat-kahve"><a href="#kahve">☕ Kahve &amp; Tatlı</a></li>             <li class="kat-restoran"><a href="#restoran">🍽️ Restoran &amp; Ocakbaşı</a></li>             <li class="kat-pub"><a href="#pub">🍻 Pub &amp; Lounge</a></li>             <li class="kat-hizli"><a href="#hizli">🍔 Hızlı Yemek</a></li>             <li class="kat-gezi"><a href="#gezi">🌲 Gezi &amp; Doğa</a></li>             <li class="kat-ozel"><a href="#ozel">✨ Özel Günler &amp; Aktivite</a></li>
           </ul>
         </nav>
+        <section class="hava hava--ana" data-bolgeler aria-live="polite" hidden>
+          <h2>Şile'de şu an</h2>
+          <ul class="hava-liste"></ul>
+          <p class="hava-dalga"></p>
+          <p class="hava-kaynak"></p>
+        </section>
       </div>
     </section>
 
@@ -49,13 +51,26 @@
           <p>Tüm mekan sayfalarındaki tarif ve süreler kampüs önündeki <strong>Işık Üniversitesi Kampüsü</strong> otobüs durağından başlar ve tahminidir. Okulun Şile merkezine servisi yok.</p>
         </div>
         <div class="bilgi-izgara">
-          <div class="bilgi bilgi--baslangic">
+        <details class="pencere bilgi bilgi--baslangic">
+          <summary>
             <h3><span class="simge">📍</span> Başlangıç noktası</h3>
-            <p><strong>Işık Üniversitesi Kampüsü</strong> otobüs durağı, kampüsün önü (Şile yönü, durak kodu 202232)</p>
+            <div class="pencere-ozet"><p><strong>Işık Üniversitesi Kampüsü</strong> durağı · Şile yönü · kod 202232</p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <p>Kampüsün önündeki otobüs durağı. Sitedeki bütün tarif ve süreler buradan başlar.</p>
             <p class="not">Kampüs adresi: Meşrutiyet Mah., Üniversite Sok. No:2, 34980 Şile/İstanbul</p>
           </div>
-          <div class="bilgi bilgi--otobus">
+        </details>
+        <details class="pencere bilgi bilgi--otobus">
+          <summary>
             <h3><span class="simge">🚌</span> Otobüs ve dolmuş</h3>
+            <div class="pencere-ozet"><p><span class="hat">139T</span> <span class="hat">139A</span> <span class="hat">139</span> Şile yönü, Kumbaba'dan merkeze</p>
+            <p class="canli-ozet" data-hatlar="139T,139A,139" hidden></p>
+            <p class="canli-yedek">Şile'den son <span class="hat">139T</span> dönüşü: hafta içi 21:00, hafta sonu 20:50</p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
             <ul>
               <li>Kampüs önündeki durak: <strong>Işık Üniversitesi Kampüsü</strong> (Şile yönü: 202232)</li>
               <li><span class="hat">139</span> Üsküdar–Şile, <span class="hat">139A</span> Üsküdar–Şile/Ağva, <span class="hat">139T</span> Tepeüstü–Şile. Üçü de Kumbaba'dan geçip Şile merkeze gider.</li>
@@ -67,12 +82,21 @@
               <span class="hat">139</span> her gün 4 sefer: 12:00, 14:00, 18:30, 22:15<br>
               Saatler hattın ilk durağından (139T Tepeüstü, 139A Üsküdar, 139 Üsküdar) kalkış saatidir; otobüs kampüs durağından daha sonra geçer. Tüm saatler: <a href="https://iett.istanbul/RouteDetail?hkod=139T">İETT 139T</a> · <a href="https://iett.istanbul/RouteDetail?hkod=139A">İETT 139A</a> · <a href="https://iett.istanbul/RouteDetail?hkod=139">İETT 139</a></p>
             <p class="not"><strong>Dönüş:</strong> Şile'den kalkan son <span class="hat">139T</span> (Tedaş Önü) hafta içi <strong>21:00</strong>, hafta sonu 20:50. <span class="hat">139A</span> dönüşte Ağva'dan kalkar (son kalkış her gün 20:00); Şile'den geçiş saati İETT planında yok.</p>
+            <div class="canli-sefer" data-hatlar="139T,139A,139" hidden></div>
           </div>
-          <div class="bilgi bilgi--taksi">
+        </details>
+        <details class="pencere bilgi bilgi--taksi">
+          <summary>
             <h3><span class="simge">🚕</span> Taksi</h3>
-            <p><strong>Şile Taksi</strong>, Terminal Meydanı No:10<br><a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p>
+            <div class="pencere-ozet"><p><strong>Şile Taksi</strong>: <a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p>
+            <p>Kampüs durağına gelişi ~9 dk</p></div>
+            <span class="pencere-ac" aria-hidden="true"></span>
+          </summary>
+          <div class="pencere-govde">
+            <p>Terminal Meydanı No:10 (Şile merkez).</p>
             <p class="not">Google Haritalar'da kampüs çevresinde kayıtlı tek taksi durağı. Kampüs durağına gelişi ~9 dk (10,3 km). <span class="tahmini">tahmini</span></p>
           </div>
+        </details>
         </div>
       </div>
     </section>
@@ -84,10 +108,19 @@
           <h2>Mekanlar</h2>
           <p>20 mekan, 6 kategori. Karta tıkla: ulaşım, harita, puan ve yorumlar.</p>
         </div>
+        <div class="arac-cubugu" hidden>
+          <input type="search" id="ara" placeholder="Mekan ara…" aria-label="Mekan ara" autocomplete="off">
+          <select id="sirala" aria-label="Sırala">
+            <option value="varsayilan">Önerilen sıra</option>
+            <option value="puan">Puana göre</option>
+            <option value="yakin">En yakın (taksi)</option>
+          </select>
+        </div>
+        <p id="sonuc-yok" class="sonuc-yok" hidden>Aramana uyan mekan yok.</p>
         <section class="kategori kat-kahve" id="kahve">
           <h2><span class="simge" aria-hidden="true">☕</span> Kahve &amp; Tatlı <small>3 mekan</small></h2>
           <ul class="kartlar">
-            <li class="kart">
+            <li class="kart" data-sira="1" data-puan="4.4" data-yorum="214" data-taksi="4">
               <img src="resimler/coffee-factory.jpeg" alt="The Coffee Factory Şile şubesi: köşedeki bina ve şemsiyeli dış alan" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/coffee-factory.html">The Coffee Factory</a></h3>
@@ -97,7 +130,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="2" data-puan="4.5" data-yorum="357" data-taksi="4">
               <img src="resimler/kafes-xl.jpeg" alt="Kafes XL dış cephesi ve önündeki küçük yeşil araç" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/kafes-xl.html">Kafes XL</a></h3>
@@ -107,7 +140,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="3" data-puan="4.8" data-yorum="417" data-taksi="4">
               <img src="resimler/kumbaba-gloria.jpeg" alt="Gloria Jean's Coffees Şile şubesinin tabelası ve vitrini" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/gloria-jeans.html">Gloria Jean's Coffees</a></h3>
@@ -122,7 +155,7 @@
         <section class="kategori kat-restoran" id="restoran">
           <h2><span class="simge" aria-hidden="true">🍽️</span> Restoran &amp; Ocakbaşı <small>4 mekan</small></h2>
           <ul class="kartlar">
-            <li class="kart">
+            <li class="kart" data-sira="4" data-puan="4.8" data-yorum="213" data-taksi="4">
               <img src="resimler/green.jpeg" alt="Green Food &amp; Drink tabelası ve camlı terası" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/green.html">Green Food &amp; Drink</a></h3>
@@ -132,7 +165,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="5" data-puan="3.9" data-yorum="275" data-taksi="3">
               <img src="resimler/amade.jpeg" alt="Amade pide kebap lahmacun salonunun tabelası ve önü" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/amade.html">Amade</a></h3>
@@ -142,7 +175,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="6" data-puan="4.2" data-yorum="387" data-taksi="4">
               <img src="resimler/umut-kebap.jpeg" alt="Umut Kebap pide lahmacun salonu, yol kenarından" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/umut-kebap.html">Umut Kebap</a></h3>
@@ -152,7 +185,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="7" data-puan="4.2" data-yorum="273" data-taksi="7">
               <img src="resimler/sira-ocakbasi.jpeg" alt="Şi'Ra Ocakbaşı'nın ferforje giriş kapısı ve tabelası" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/sira-ocakbasi.html">Şi'Ra Ocakbaşı</a></h3>
@@ -167,7 +200,7 @@
         <section class="kategori kat-pub" id="pub">
           <h2><span class="simge" aria-hidden="true">🍻</span> Pub &amp; Lounge <small>3 mekan</small></h2>
           <ul class="kartlar">
-            <li class="kart">
+            <li class="kart" data-sira="8" data-puan="4.7" data-yorum="175" data-taksi="4">
               <img src="resimler/iki-1a-kafasi.jpeg" alt="İki 1A Kafası Pub dış cephesi ve duvar resimleri" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/iki-1a-kafasi.html">İki 1A Kafası Pub</a></h3>
@@ -177,7 +210,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="9" data-puan="4.9" data-yorum="86" data-taksi="4">
               <img src="resimler/eksi-limon.jpeg" alt="Ekşi Limon tabelası ve yeşil tenteli önü" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/eksi-limon.html">Ekşi Limon</a></h3>
@@ -187,7 +220,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="10" data-puan="4.0" data-yorum="458" data-taksi="7">
               <img src="resimler/amara.jpeg" alt="Amara girişi ve lounge, teras, ocakbaşı tabelası" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/amara.html">Amara</a></h3>
@@ -202,7 +235,7 @@
         <section class="kategori kat-hizli" id="hizli">
           <h2><span class="simge" aria-hidden="true">🍔</span> Hızlı Yemek <small>3 mekan</small></h2>
           <ul class="kartlar">
-            <li class="kart">
+            <li class="kart" data-sira="11" data-puan="5.0" data-yorum="72" data-taksi="4">
               <img src="resimler/snack-point.jpeg" alt="Snack Point turuncu tenteli dükkanı" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/snack-point.html">Snack Point</a></h3>
@@ -212,7 +245,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="12" data-puan="3.9" data-yorum="690" data-taksi="4">
               <img src="resimler/yeni-dominos.jpeg" alt="Domino's Pizza Şile şubesinin binası" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/dominos.html">Domino's Pizza</a></h3>
@@ -222,7 +255,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="13" data-puan="4.6" data-yorum="360" data-taksi="3">
               <img src="resimler/ek/hamburger-temsili.jpg" alt="Temsili görsel: marul yapraklı bir hamburger (Balkon Burger'in ürünü değil)" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/balkon-burger.html">Balkon Burger</a></h3>
@@ -237,7 +270,7 @@
         <section class="kategori kat-gezi" id="gezi">
           <h2><span class="simge" aria-hidden="true">🌲</span> Gezi &amp; Doğa <small>3 mekan</small></h2>
           <ul class="kartlar">
-            <li class="kart">
+            <li class="kart" data-sira="14" data-puan="4.6" data-yorum="9330" data-taksi="7">
               <img src="resimler/sile-feneri.jpeg" alt="Siyah-beyaz çizgili Şile Feneri" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/sile-feneri.html">Şile Feneri</a></h3>
@@ -247,7 +280,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="15" data-puan="4.3" data-yorum="4913" data-taksi="8">
               <img src="resimler/ek/sile-kalesi-1.jpg" alt="Şile limanı, tekneler ve kayalık adacık üzerindeki Şile Kalesi" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/sile-kalesi.html">Şile Kalesi</a></h3>
@@ -257,7 +290,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="16" data-puan="4.2" data-yorum="756" data-taksi="8">
               <img src="resimler/king-ciftligi.jpeg" alt="King Çiftliği'nde ahırdan başını uzatan siyah atlar" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/king-ciftligi.html">King Çiftliği</a></h3>
@@ -272,7 +305,7 @@
         <section class="kategori kat-ozel" id="ozel">
           <h2><span class="simge" aria-hidden="true">✨</span> Özel Günler &amp; Aktivite <small>4 mekan</small></h2>
           <ul class="kartlar">
-            <li class="kart">
+            <li class="kart" data-sira="17" data-puan="4.3" data-yorum="1229" data-taksi="25">
               <img src="resimler/casa-lavanda.jpeg" alt="Casa Lavanda'nın taş binası, ahşap panjurları ve bahçe terası" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/casa-lavanda.html">Casa Lavanda</a></h3>
@@ -282,7 +315,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="18" data-puan="4.5" data-yorum="114" data-taksi="11">
               <img src="resimler/ek/sakligol-1.jpg" alt="Ormanla çevrili Saklıgöl ve kıyıdaki çardaklar (ATV alanı değil, gölün kendisi)" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/atv-safari.html">Şile ATV Safari Saklıgöl</a></h3>
@@ -292,7 +325,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="19" data-puan="4.2" data-yorum="381" data-taksi="40">
               <img src="resimler/ek/kilimli-koyu-1.jpg" alt="Kilimli Koyu: kayalık yamaçlar arasında deniz, ön planda beyaz bir keçi" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/kilimli-koyu.html">Kilimli Koyu Trekking Parkuru</a></h3>
@@ -302,7 +335,7 @@
                 </div>
               </div>
             </li>
-            <li class="kart">
+            <li class="kart" data-sira="20" data-puan="4.0" data-yorum="336" data-taksi="43">
               <img src="resimler/ek/agva-goksu-temsili.jpg" alt="Temsili görsel: Ağva'da ormanlık yamacın önünden akan Göksu Deresi (şelalenin kendisi değil)" loading="lazy">
               <div class="kart-govde">
                 <h3><a href="mekanlar/hacili-selalesi.html">Hacılı Şelalesi</a></h3>
@@ -329,6 +362,7 @@
         <h2>Görseller</h2>
         <ul>
           <li>Mekan fotoğrafları: proje ekibi</li>
+          <li>Kapak (Şile Feneri'nden Şile Kalesi): <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi_from_%C5%9Eile_Feneri,_%C5%9Eile,_%C4%B0stanbul_Turkey_2025.jpg">Zach1055</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
           <li>Şile Kalesi: <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi.jpg">Fatih Ahıskalı</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
           <li>Saklıgöl: <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Sakl%C4%B1g%C3%B6l_01.jpg">Justinianus</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
           <li>Kilimli Koyu: <a href="https://commons.wikimedia.org/wiki/File:Kilimli_Koyu.jpg">Emregulerx</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
@@ -344,5 +378,10 @@
       </div>
     </div>
   </footer>
+  <script src="js/hesap.js" defer></script>
+  <script src="js/seferler.js" defer></script>
+  <script src="js/bolgeler.js" defer></script>
+  <script src="js/canli.js" defer></script>
+  <script src="js/site.js" defer></script>
 </body>
 </html>
