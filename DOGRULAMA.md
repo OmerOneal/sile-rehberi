@@ -16,7 +16,7 @@ Kontrol tarihi: **15.12.2026**. Durum işaretleri:
 | Süre ve mesafe | OSRM, routing.openstreetmap.de (© OpenStreetMap katkıcıları). Araç süresi serbest akış, trafik ve bekleme dahil değil. Otobüs süresi = araç süresi, ara duraklar dahil değil. | 🧮 |
 | Casa Lavanda'nın Michelin bilgisi | https://guide.michelin.com/tr/tr/istanbul-province/istanbul/restaurant/casa-lavanda | ✅ |
 | Google yorum metinleri | Google Haritalar mekan panelinin kendi veri yanıtı (`/maps/preview/place`, 15.12.2026). Google'ın panelde gösterdiği sırayla ilk 3 metinli yorum alındı; beğeni sayısı veride güvenilir biçimde ayırt edilemediği için "en çok beğenilen" değil, Google'ın "öne çıkan" sırası esas. 200 karakteri aşan metin yalnızca cümle sonundan kırpılıp "…" eklendi, kelime ve yazım değiştirilmedi. Yazar adı ad + soyadın baş harfi olarak kısaltıldı. Hepsi Google'da Türkçe kayıtlı (çeviri yok). Veri: `araclar/veri/yorumlar.csv` Kullanıcı kararıyla Şile Kalesi'nin 3. yorumu (konu dışı) Google sırasındaki 4. yorumla değiştirildi. Panelde Tripadvisor gibi ortak sitelerden gelen yorumlar da olabiliyor; yalnızca kaynağı "Google" olanlar alındı (Casa Lavanda'da bir Tripadvisor yorumu atlandı). | ✅ 20 mekan |
-| Otobüs sefer sıklığı | iett.istanbul saatleri JavaScript ile yüklüyor, okunamadı | ❌ |
+| Otobüs sefer sıklığı | İBB açık veri servisi `PlanlananSeferSaati.asmx` → `GetPlanlananSeferSaati_json` (139, 139A, 139T), 15.12.2026; `araclar/seferler.ps1` → `araclar/veri/seferler.csv`. Saatler hattın ilk durağından kalkıştır (G: 139/139A Üsküdar, 139T Tepeüstü; D: 139T Tedaş Önü, 139A Ağva Merkez). Ortalama aralık = (son − ilk) / (sefer − 1). Kampüsten geçiş saati planda yok, sayfada yazılmadı. | ✅ |
 
 ## Ortak ulaşım verisi
 
@@ -70,11 +70,14 @@ Notlar:
 | resimler/ek/sile-kalesi-1.jpg | https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi.jpg (Fatih Ahıskalı) | CC BY-SA 4.0 |
 | resimler/ek/sile-kalesi-2.jpg | https://commons.wikimedia.org/wiki/File:%C5%9Eile_kalesi_1.jpg (Justinianus) | CC BY-SA 4.0 |
 | resimler/ek/sakligol-1.jpg (ATV sayfası; gölün kendisi, ATV'ler değil) | https://commons.wikimedia.org/wiki/File:%C5%9Eile_Sakl%C4%B1g%C3%B6l_01.jpg (Justinianus) | CC BY-SA 4.0 |
+| resimler/ek/kilimli-koyu-1.jpg (Kilimli Koyu; Commons koordinatı 41.141972, 29.873758, Google konumuna ~400 m) | https://commons.wikimedia.org/wiki/File:Kilimli_Koyu.jpg (Emregulerx) | CC BY-SA 4.0 |
+| resimler/ek/agva-goksu-temsili.jpg (Hacılı Şelalesi için **temsili**: Ağva'da Göksu Deresi, şelalenin kendisi değil; sayfada belirtildi) | https://commons.wikimedia.org/wiki/File:A%C4%9Fva_-_G%C3%B6ksu_river_with_fishing_boats.jpg (Alena Belova for Exhibo) | CC BY-SA 4.0 |
+| resimler/ek/hamburger-temsili.jpg (Balkon Burger için **temsili**: mekanın ürünü değil; sayfada belirtildi) | https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Hamburger.jpg (Len Rizzi, National Cancer Institute) | Kamu malı |
 | Balkon Burger, Kilimli Koyu, Hacılı Şelalesi | yok: sayfada işaretli yer tutucu | ❌ |
 
 ## Doğrulanamayanlar (sitede `[DOĞRULANACAK]`)
 
 1. Google yorumları: 20 sayfanın hepsinde dolduruldu (bkz. kaynak tablosu).
-2. Otobüs sefer sıklığı (ana sayfa ve tüm toplu taşıma bölümleri).
+2. Otobüslerin kampüs durağından geçiş saati ve 139A'nın dönüşte Şile'den geçiş saati (İETT planında yalnızca ilk duraktan kalkış var).
 3. King Çiftliği, Casa Lavanda, ATV Safari, Kilimli Koyu ve Hacılı Şelalesi için başka hat veya dolmuş seçeneği (139/139A/139T ile pratik bağlantı yok).
-4. Balkon Burger, Kilimli Koyu ve Hacılı Şelalesi fotoğrafları.
+4. Balkon Burger ve Hacılı Şelalesi için mekanın kendi fotoğrafı (şu an Commons'tan temsili görsel var; özgür lisanslı mekan fotoğrafı bulunamadı).

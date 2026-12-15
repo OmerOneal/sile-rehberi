@@ -10,6 +10,8 @@ $g = Get-Content -Raw -Encoding UTF8 "$web\google.json" | ConvertFrom-Json
 $rot = @{}; Import-Csv "$web\rotalar.csv" -Encoding UTF8 | % { $rot[$_.mekan] = $_ }
 $iett = Import-Csv "$web\iett.csv" -Encoding UTF8 | ? { $_.yon -eq 'G' }
 # Google yorumları: elle kopyalanır (| ile ayrılmış). Metni boş satır sayfada [DOĞRULANACAK] kalır.
+# İETT planlı sefer saatleri (araclar\seferler.ps1 ile çekilir); saatler hattın ilk durağından kalkıştır
+$SEFERLER = Import-Csv "$web\seferler.csv" -Encoding UTF8
 $ALINTI = @{}; Import-Csv "$web\yorumlar.csv" -Encoding UTF8 -Delimiter '|' | ? { $_.metin -and $_.metin.Trim() } | % { $ALINTI["$($_.mekan)#$($_.sira)"] = $_ }
 $KONTROL = '15.12.2026'
 $BASLANGIC = '41.168286,29.558893'   # IŞIK ÜNİVERSİTESİ KAMPÜSÜ durağı, Şile yönü (202232), İETT koordinatı
@@ -46,7 +48,7 @@ $MEKANLAR = [ordered]@{
  'amara'          = @{ ad='Amara'; kat='pub'; kisa='Lounge, teras, ocakbaşı'; acik="Fener Caddesi'nde; tabelasında lounge, teras ve ocakbaşı bölümleri yazıyor (Google: Türk restoranı)."; adres='Balibey Mah., Fener Cd. No:3, 34980 Şile/İstanbul'; foto=@(@{src='amara.jpeg'; alt='Amara girişi ve lounge, teras, ocakbaşı tabelası'}) }
  'snack-point'    = @{ ad='Snack Point'; kat='hizli'; kisa='Fast food, Kumbaba Caddesi'; acik="Kumbaba Caddesi'nde fast food lokantası (Google: fast food lokantası)."; adres='Kumbaba Mah., Kumbaba Cd. No:36/1, 34980 Şile/İstanbul'; foto=@(@{src='snack-point.jpeg'; alt='Snack Point turuncu tenteli dükkanı'}) }
  'dominos'        = @{ ad="Domino's Pizza"; kat='hizli'; kisa='Pizza zinciri'; acik="Pizza zinciri Domino's'un Şile şubesi (Google: pizza restoranı), Üsküdar Caddesi'nde."; adres='Ahmetli Mah., Üsküdar Cd. No:312/1, 34983 Şile/İstanbul'; foto=@(@{src='yeni-dominos.jpeg'; alt="Domino's Pizza Şile şubesinin binası"}) }
- 'balkon-burger'  = @{ ad='Balkon Burger'; kat='hizli'; kisa='Hamburger, okula en yakın'; acik="Kumbaba Caddesi'nde hamburger restoranı (Google: hamburger restoranı). Rehberdeki mekanlar içinde okula en yakını."; adres='Kumbaba Mah., Kumbaba Cd. No:119, 34734 Şile/İstanbul'; foto=@(); ek=$true }
+ 'balkon-burger'  = @{ ad='Balkon Burger'; kat='hizli'; kisa='Hamburger, okula en yakın'; acik="Kumbaba Caddesi'nde hamburger restoranı (Google: hamburger restoranı). Rehberdeki mekanlar içinde okula en yakını."; adres='Kumbaba Mah., Kumbaba Cd. No:119, 34734 Şile/İstanbul'; ek=$true; foto=@(@{src='ek/hamburger-temsili.jpg'; alt="Temsili görsel: marul yapraklı bir hamburger (Balkon Burger'in ürünü değil)"; kredi='Temsili görsel, mekanın ürünü değil. <a href="https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Hamburger.jpg">Len Rizzi, National Cancer Institute</a>, kamu malı (public domain), Wikimedia Commons'}) }
  'sile-feneri'    = @{ ad='Şile Feneri'; kat='gezi'; kisa='Tarihi deniz feneri'; acik="Şile'nin simgesi olan siyah-beyaz çizgili deniz feneri (Google: tarihi yer), Fener Caddesi'nde. Fener alanında Şile Belediyesi'nin sosyal tesisi var."; adres='Balibey Mah., Fener Cd., 34980 Şile/İstanbul'; foto=@(@{src='sile-feneri.jpeg'; alt='Siyah-beyaz çizgili Şile Feneri'}, @{src='sile-feneri-kopru.jpeg'; alt='Yamaçtan Şile sahili ve uzakta Şile Kalesi'; cap='Yamaçtan sahil; uzakta Şile Kalesi'}, @{src='sile-feneri-tesis.jpeg'; alt='Şile Belediyesi Sosyal Tesisleri kafe binası, çam ağaçları arasında'; cap='Fener alanındaki Şile Belediyesi Sosyal Tesisleri'}) }
  'sile-kalesi'    = @{ ad='Şile Kalesi'; kat='gezi'; kisa='Tarihi kale, liman karşısı'; acik="Şile limanının karşısındaki kayalık adacıkta tarihi kale (Google: tarihi yer)."; adres='Hacı Kasım Mah., İskele No:4, 34980 Şile/İstanbul'; ek=$true; foto=@(
       @{src='ek/sile-kalesi-1.jpg'; alt='Şile limanı, tekneler ve kayalık adacık üzerindeki Şile Kalesi'; kredi='<a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi.jpg">Fatih Ahıskalı</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons'},
@@ -54,8 +56,8 @@ $MEKANLAR = [ordered]@{
  'king-ciftligi'  = @{ ad='King Çiftliği'; kat='gezi'; kisa='Tatil çiftliği, atlar'; acik="Karamandere'de tatil çiftliği (Google: tatil çiftliği). Fotoğrafta ahırdaki atlar görülüyor."; adres='Karamandere Mah., Evrim Cd. No:55, 34983 Şile/İstanbul'; foto=@(@{src='king-ciftligi.jpeg'; alt="King Çiftliği'nde ahırdan başını uzatan siyah atlar"}) }
  'casa-lavanda'   = @{ ad='Casa Lavanda'; kat='ozel'; kisa='Michelin yıldızlı restoran, butik otel'; acik="Ulupelit'te butik otel ve restoran. Restoranı Michelin Rehberi'nde bir yıldız ve Yeşil Yıldız ile listeleniyor."; adres='Ulupelit Mah., Seçilmiş Sok. No:2, 34980 Şile/İstanbul'; uyari='💸 Öğrenci bütçesine göre pahalı. Mezuniyet, doğum günü gibi özel günler için düşünülebilir.'; kaynak='<a href="https://guide.michelin.com/tr/tr/istanbul-province/istanbul/restaurant/casa-lavanda">Michelin Rehberi: Casa Lavanda</a>'; foto=@(@{src='casa-lavanda.jpeg'; alt="Casa Lavanda'nın taş binası, ahşap panjurları ve bahçe terası"}) }
  'atv-safari'     = @{ ad='Şile ATV Safari Saklıgöl'; kat='ozel'; kisa='ATV turu, Saklıgöl'; acik="Karamandere'deki Saklıgöl'de ATV safari. Google kartındaki konum notu: &ldquo;Saklıgöle geldiğinizde otoparkın üst tarafında ATVleri görebilirsiniz.&rdquo;"; adres="Saklıgöl otoparkının üst tarafı, Karamandere Mah., 34980 Şile/İstanbul"; uyari='🏍️ Grupla gidilecek bir aktivite. Fiyat ve çalışma saatlerini gitmeden önce telefonla sor.'; ek=$true; foto=@(@{src='ek/sakligol-1.jpg'; alt='Ormanla çevrili Saklıgöl ve kıyıdaki çardaklar (ATV alanı değil, gölün kendisi)'; kredi='Saklıgöl (ATV alanının bulunduğu göl): <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Sakl%C4%B1g%C3%B6l_01.jpg">Justinianus</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons'}) }
- 'kilimli-koyu'   = @{ ad='Kilimli Koyu Trekking Parkuru'; kat='ozel'; kisa='Doğa yürüyüşü rotası'; acik="Bucaklı'da, Google'da &ldquo;Kilimli Koyu Trekking Parkuru&rdquo; olarak kayıtlı yürüyüş rotası. Kampüsten uzak; günübirlik aktivite olarak planlanmalı."; adres='Bucaklı Mah., 34980 Şile/İstanbul'; uyari='🥾 Uzak bir doğa rotası: gün ışığında, grupla ve uygun ayakkabıyla git; su ve telefon şarjı yanında olsun.'; ek=$true; foto=@() }
- 'hacili-selalesi'= @{ ad='Hacılı Şelalesi'; kat='ozel'; kisa='Şelale, doğa gezisi'; acik="Hacıllı'da, Google'da &ldquo;Hacılı şelalesi&rdquo; olarak kayıtlı şelale. Kampüsten uzak; günübirlik doğa gezisi olarak planlanmalı."; adres='Hacıllı Mah., 34983 Şile/İstanbul'; uyari='🥾 Uzak bir doğa noktası: gün ışığında, grupla ve uygun ayakkabıyla git.'; ek=$true; foto=@() }
+ 'kilimli-koyu'   = @{ ad='Kilimli Koyu Trekking Parkuru'; kat='ozel'; kisa='Doğa yürüyüşü rotası'; acik="Bucaklı'da, Google'da &ldquo;Kilimli Koyu Trekking Parkuru&rdquo; olarak kayıtlı yürüyüş rotası. Kampüsten uzak; günübirlik aktivite olarak planlanmalı."; adres='Bucaklı Mah., 34980 Şile/İstanbul'; uyari='🥾 Uzak bir doğa rotası: gün ışığında, grupla ve uygun ayakkabıyla git; su ve telefon şarjı yanında olsun.'; ek=$true; foto=@(@{src='ek/kilimli-koyu-1.jpg'; alt='Kilimli Koyu: kayalık yamaçlar arasında deniz, ön planda beyaz bir keçi'; kredi='<a href="https://commons.wikimedia.org/wiki/File:Kilimli_Koyu.jpg">Emregulerx</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons'}) }
+ 'hacili-selalesi'= @{ ad='Hacılı Şelalesi'; kat='ozel'; kisa='Şelale, doğa gezisi'; acik="Hacıllı'da, Google'da &ldquo;Hacılı şelalesi&rdquo; olarak kayıtlı şelale. Kampüsten uzak; günübirlik doğa gezisi olarak planlanmalı."; adres='Hacıllı Mah., 34983 Şile/İstanbul'; uyari='🥾 Uzak bir doğa noktası: gün ışığında, grupla ve uygun ayakkabıyla git.'; ek=$true; foto=@(@{src='ek/agva-goksu-temsili.jpg'; alt="Temsili görsel: Ağva'da ormanlık yamacın önünden akan Göksu Deresi (şelalenin kendisi değil)"; kredi="Temsili görsel, şelalenin kendisi değil: Ağva'da Göksu Deresi. <a href=`"https://commons.wikimedia.org/wiki/File:A%C4%9Fva_-_G%C3%B6ksu_river_with_fishing_boats.jpg`">Alena Belova for Exhibo</a>, <a href=`"https://creativecommons.org/licenses/by-sa/4.0/deed.tr`">CC BY-SA 4.0</a>, Wikimedia Commons"}) }
 }
 
 function Ust($kok, $menu) {
@@ -96,6 +98,43 @@ function YorumKart($k, $i) {
               <figcaption>$alt</figcaption>
             </figure>
           </li>
+"@
+}
+
+# --- Sefer sıklığı (İETT planı)
+function Dakika([string]$s) { $p = $s.Split(':'); [int]$p[0] * 60 + [int]$p[1] }
+function GunOzet($h, $gun) {
+  $s = @($SEFERLER | ? { $_.hat -eq $h -and $_.yon -eq 'G' -and $_.gun -eq $gun } | % saat | sort)
+  if ($s.Count -eq 0) { return 'sefer yok' }
+  if ($s.Count -le 4) { return "$($s.Count) sefer: $($s -join ', ')" }
+  $ort = [math]::Round(((Dakika $s[-1]) - (Dakika $s[0])) / ($s.Count - 1))
+  "$($s.Count) sefer, $($s[0])–$($s[-1]), ortalama ~$ort dk'da bir"
+}
+function HatOzet($h) {
+  $i = GunOzet $h 'I'; $c = GunOzet $h 'C'; $p = GunOzet $h 'P'
+  $metin = if ($i -eq $c -and $c -eq $p) { "her gün $i" } elseif ($c -eq $p) { "hafta içi $i · Cumartesi ve Pazar $c" } else { "hafta içi $i · Cumartesi $c · Pazar $p" }
+  "<span class=`"hat`">$h</span> $metin"
+}
+function SonDonus($gun, $h = '139T', [switch]$TumGuzergah) {
+  # Dönüş yönünde son kalkış. 139T ana güzergahı Şile'den (Tedaş Önü), 139A Ağva Merkez'den kalkar (İETT durak sırası).
+  @($SEFERLER | ? { $_.hat -eq $h -and $_.yon -eq 'D' -and $_.gun -eq $gun -and ($TumGuzergah -or $_.guzergah -like '*_D_D0') } | % saat | sort)[-1]
+}
+function SeferHtml($hatlar, $girinti) {
+  $hatlar = @($hatlar | sort { @($SEFERLER | ? hat -eq $_ | ? yon -eq 'G' | ? gun -eq 'I').Count } -Descending)
+  $satirlar = ($hatlar | % { HatOzet $_ }) -join "<br>`n$girinti  "
+  $linkler = ($hatlar | % { "<a href=`"https://iett.istanbul/RouteDetail?hkod=$_`">İETT $_</a>" }) -join ' · '
+  # İlk durak, İETT hat adından (ör. "TEPEÜSTÜ - ŞİLE"): her hattın Şile yönü seferlerinde en sık geçen ad
+  $tr = [Globalization.CultureInfo]::GetCultureInfo('tr-TR')
+  $ilk = ($hatlar | % { $h = $_; $ad = ($SEFERLER | ? { $_.hat -eq $h -and $_.yon -eq 'G' } | group hatadi | sort Count -Descending | select -First 1).Name
+    "$h $($tr.TextInfo.ToTitleCase($ad.Split('-')[0].Trim().ToLower($tr)))" }) -join ', '
+  $sonI = SonDonus 'I'; $sonC = SonDonus 'C'; $sonP = SonDonus 'P'
+  $agvaS = @('I','C','P' | % { SonDonus $_ '139A' -TumGuzergah } | sort -Unique); $agva = if ($agvaS.Count -eq 1) { "her gün $($agvaS[0])" } else { "hafta içi $(SonDonus 'I' '139A' -TumGuzergah)" }
+  $hs = if ($sonC -eq $sonP) { "hafta sonu $sonC" } else { "Cumartesi $sonC, Pazar $sonP" }
+@"
+<p class="not"><strong>Sefer sıklığı</strong> (İETT planı, Şile yönü):<br>
+$girinti  $satirlar<br>
+$girinti  Saatler hattın ilk durağından ($ilk) kalkış saatidir; otobüs kampüs durağından daha sonra geçer. Tüm saatler: $linkler</p>
+$girinti<p class="not"><strong>Dönüş:</strong> Şile'den kalkan son <span class="hat">139T</span> (Tedaş Önü) hafta içi <strong>$sonI</strong>, $hs. <span class="hat">139A</span> dönüşte Ağva'dan kalkar (son kalkış $agva); Şile'den geçiş saati İETT planında yok.</p>
 "@
 }
 
@@ -147,7 +186,7 @@ foreach ($k in $MEKANLAR.Keys) {
             <li><strong>$(Kodla $durakAdTR)</strong> durağında in (durak kodu $durakKod). Yolculuk ~$otobus dk; ara duraklarla biraz daha uzun sürebilir. <span class="tahmini">tahmini</span></li>
             <li>Duraktan mekana yürü: yaklaşık $mDur m, ~$dakDur dk. <span class="tahmini">tahmini</span></li>
           </ol>
-          <p class="not">Sefer saatleri: $((@($hat) | % { "<a href=`"https://iett.istanbul/RouteDetail?hkod=$_`">İETT $_</a>" }) -join ' · ') <span class="dogrulanacak">[DOĞRULANACAK: sefer sıklığı]</span></p>$ekNot$yuruDaha
+          $(SeferHtml $hat '          ')$ekNot$yuruDaha
           <p><a href="$(& $tarif 'transit')">Kampüs durağından toplu taşıma tarifini Google Maps'te aç →</a></p>
         </div>
 
@@ -311,7 +350,7 @@ $galeriHtml
         <h2>Kaynaklar</h2>
         <ul>
           <li>Adres, telefon, konum, puan ve yorum sayısı: <a href="$ac">Google Haritalar</a> ($KONTROL)</li>$yorumKaynak$ekKaynak
-          <li>Hatlar ve duraklar: İETT (İBB açık veri servisi), <a href="https://iett.istanbul/RouteDetail?hkod=139">iett.istanbul</a></li>
+          <li>Hatlar, duraklar ve planlı sefer saatleri: İETT (İBB açık veri servisi), <a href="https://iett.istanbul/RouteDetail?hkod=139">iett.istanbul</a></li>
           <li>Okul adresi: <a href="https://www.isikun.edu.tr/en/contact">Işık Üniversitesi</a></li>
           <li>Süre ve mesafe: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları (OSRM ile tahmini)</li>
         </ul>
@@ -412,7 +451,7 @@ $cipler
               <li><span class="hat">139</span> Üsküdar–Şile, <span class="hat">139A</span> Üsküdar–Şile/Ağva, <span class="hat">139T</span> Tepeüstü–Şile. Üçü de Kumbaba'dan geçip Şile merkeze gider.</li>
               <li>Şile Merkez – Kampüs – Çekmeköy Metro arasında kooperatif dolmuşları çalışır.</li>
             </ul>
-            <p class="not">Sefer saatleri: <a href="https://iett.istanbul/RouteDetail?hkod=139">iett.istanbul</a> <span class="dogrulanacak">[DOĞRULANACAK: sefer sıklığı]</span></p>
+            $(SeferHtml @('139','139A','139T') '            ')
           </div>
           <div class="bilgi bilgi--taksi">
             <h3><span class="simge">🚕</span> Taksi</h3>
@@ -448,6 +487,9 @@ $($bolumler -join "`n")
           <li>Mekan fotoğrafları: proje ekibi</li>
           <li>Şile Kalesi: <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi.jpg">Fatih Ahıskalı</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
           <li>Saklıgöl: <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Sakl%C4%B1g%C3%B6l_01.jpg">Justinianus</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
+          <li>Kilimli Koyu: <a href="https://commons.wikimedia.org/wiki/File:Kilimli_Koyu.jpg">Emregulerx</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
+          <li>Göksu Deresi, Ağva (Hacılı Şelalesi için temsili): <a href="https://commons.wikimedia.org/wiki/File:A%C4%9Fva_-_G%C3%B6ksu_river_with_fishing_boats.jpg">Alena Belova for Exhibo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
+          <li>Hamburger (Balkon Burger için temsili): <a href="https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Hamburger.jpg">Len Rizzi, National Cancer Institute</a>, kamu malı, Wikimedia Commons</li>
         </ul>
         <h2>Kaynaklar</h2>
         <ul>
