@@ -15,7 +15,7 @@ Kontrol tarihi: **15.12.2026**. Durum işaretleri:
 | Taksi durağı | Google Haritalar: "Şile Taksi", Terminal Meydanı No:10, (0216) 711 21 27. "Şile taksi durağı", "taksi Kumbaba Şile", "taksi Meşrutiyet Şile" aramalarının hepsinde dönen tek durak. Rehber siteleri (taksi724.com, sektordizini.com) aynı numarayı veriyor. | ✅ |
 | Süre ve mesafe | OSRM, routing.openstreetmap.de (© OpenStreetMap katkıcıları). Araç süresi serbest akış, trafik ve bekleme dahil değil. Otobüs süresi = araç süresi, ara duraklar dahil değil. | 🧮 |
 | Casa Lavanda'nın Michelin bilgisi | https://guide.michelin.com/tr/tr/istanbul-province/istanbul/restaurant/casa-lavanda | ✅ |
-| Google yorum metinleri | Google Haritalar mekan panelinin kendi veri yanıtı (`/maps/preview/place`, 15.12.2026). Google'ın panelde gösterdiği sırayla ilk 3 metinli yorum alındı; beğeni sayısı veride güvenilir biçimde ayırt edilemediği için "en çok beğenilen" değil, Google'ın "öne çıkan" sırası esas. 200 karakteri aşan metin yalnızca cümle sonundan kırpılıp "…" eklendi, kelime ve yazım değiştirilmedi. Yazar adı ad + soyadın baş harfi olarak kısaltıldı. Hepsi Google'da Türkçe kayıtlı (çeviri yok). Veri: `araclar/veri/yorumlar.csv` Kullanıcı kararıyla Şile Kalesi'nin 3. yorumu (konu dışı) Google sırasındaki 4. yorumla değiştirildi. | ✅ 19 mekan · ⏳ Casa Lavanda |
+| Google yorum metinleri | Google Haritalar mekan panelinin kendi veri yanıtı (`/maps/preview/place`, 15.12.2026). Google'ın panelde gösterdiği sırayla ilk 3 metinli yorum alındı; beğeni sayısı veride güvenilir biçimde ayırt edilemediği için "en çok beğenilen" değil, Google'ın "öne çıkan" sırası esas. 200 karakteri aşan metin yalnızca cümle sonundan kırpılıp "…" eklendi, kelime ve yazım değiştirilmedi. Yazar adı ad + soyadın baş harfi olarak kısaltıldı. Hepsi Google'da Türkçe kayıtlı (çeviri yok). Veri: `araclar/veri/yorumlar.csv` Kullanıcı kararıyla Şile Kalesi'nin 3. yorumu (konu dışı) Google sırasındaki 4. yorumla değiştirildi. Panelde Tripadvisor gibi ortak sitelerden gelen yorumlar da olabiliyor; yalnızca kaynağı "Google" olanlar alındı (Casa Lavanda'da bir Tripadvisor yorumu atlandı). | ✅ 20 mekan |
 | Otobüs sefer sıklığı | iett.istanbul saatleri JavaScript ile yüklüyor, okunamadı | ❌ |
 
 ## Ortak ulaşım verisi
@@ -74,7 +74,7 @@ Notlar:
 
 ## Doğrulanamayanlar (sitede `[DOĞRULANACAK]`)
 
-1. Google yorumları: Casa Lavanda sayfasında 3 yorum (Google verisi bu mekan için doğrulanamadı; diğer 19 sayfada dolduruldu). Sayfadaki "Google'daki tüm yorumları gör" bağlantısı mekanın Google yorum sayfasını açar, buradan seçilebilir.
+1. Google yorumları: 20 sayfanın hepsinde dolduruldu (bkz. kaynak tablosu).
 2. Otobüs sefer sıklığı (ana sayfa ve tüm toplu taşıma bölümleri).
 3. King Çiftliği, Casa Lavanda, ATV Safari, Kilimli Koyu ve Hacılı Şelalesi için başka hat veya dolmuş seçeneği (139/139A/139T ile pratik bağlantı yok).
 4. Balkon Burger, Kilimli Koyu ve Hacılı Şelalesi fotoğrafları.
