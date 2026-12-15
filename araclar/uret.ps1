@@ -1,0 +1,446 @@
+﻿# Şile Rehberi sayfa üretici: index.html ve mekanlar/*.html dosyalarını
+# veri\google.json, veri\rotalar.csv ve veri\iett.csv'den yeniden üretir.
+# Sitenin parçası değildir; site düz HTML + CSS olarak çalışır.
+# Kullanım:  powershell -ExecutionPolicy Bypass -File araclar\uret.ps1
+# Not: Dosya UTF-8 (BOM'lu) kaydedilmeli, yoksa Windows PowerShell Türkçe karakterleri bozar.
+param([string]$Kok = (Split-Path $PSScriptRoot -Parent))
+$ErrorActionPreference = 'Stop'
+$web = Join-Path $PSScriptRoot 'veri'
+$g = Get-Content -Raw -Encoding UTF8 "$web\google.json" | ConvertFrom-Json
+$rot = @{}; Import-Csv "$web\rotalar.csv" -Encoding UTF8 | % { $rot[$_.mekan] = $_ }
+$iett = Import-Csv "$web\iett.csv" -Encoding UTF8 | ? { $_.yon -eq 'G' }
+$KONTROL = '15.12.2026'
+$BASLANGIC = '41.168286,29.558893'   # IŞIK ÜNİVERSİTESİ KAMPÜSÜ durağı, Şile yönü (202232), İETT koordinatı
+$TAKSI_GELIS = '~9 dk (10,3 km)'       # Şile Taksi (Terminal Meydanı) -> başlangıç durağı, OSRM
+# Şile Terminal'den liman tarafı mekanlara yürüyüş (OSRM)
+$TERMINAL = @{ 'sira-ocakbasi' = @(1550, 21); 'amara' = @(1710, 23); 'sile-feneri' = @(1460, 20); 'sile-kalesi' = @(1910, 26) }
+
+function Kodla([string]$s) { $s.Replace('&','&amp;').Replace('<','&lt;').Replace('>','&gt;').Replace('"','&quot;') }
+function Urlkodla([string]$s) { [uri]::EscapeDataString($s) }
+function Virgul($x) { ([string]$x).Replace('.', ',') }
+function Puan($p) { $v = [math]::Round([double]$p, 1); (Virgul ('{0:0.0}' -f $v).Replace(',', '.')) }
+function Hatlar($kod) { ($iett | ? { $_.kod -eq $kod } | % hat | sort -Unique) }
+
+$KATEGORI = [ordered]@{
+  kahve    = @{ ad = 'Kahve & Tatlı';        simge = '☕' }
+  restoran = @{ ad = 'Restoran & Ocakbaşı';  simge = '🍽️' }
+  pub      = @{ ad = 'Pub & Lounge';         simge = '🍻' }
+  hizli    = @{ ad = 'Hızlı Yemek';          simge = '🍔' }
+  gezi     = @{ ad = 'Gezi & Doğa';          simge = '🌲' }
+  ozel     = @{ ad = 'Özel Günler & Aktivite'; simge = '✨' }
+}
+
+# ---- Mekan verisi (adres ve sayılar Google kartından; açıklamalar tabela / Google kategorisine dayanır)
+$MEKANLAR = [ordered]@{
+ 'coffee-factory' = @{ ad='The Coffee Factory'; kat='kahve'; kisa='Kahve zinciri, Kumbaba şubesi'; acik="Kahve zinciri The Coffee Factory'nin Şile şubesi (Google: kahve dükkanı). Kumbaba'da, Barış Sokak'ın başında."; adres='Kumbaba Mah., Barış Sk. No:1, 34980 Şile/İstanbul'; foto=@(@{src='coffee-factory.jpeg'; alt='The Coffee Factory Şile şubesi: köşedeki bina ve şemsiyeli dış alan'}) }
+ 'kafes-xl'       = @{ ad='Kafes XL'; kat='kahve'; kisa='Kafe, tatlı ve kahve'; acik="Kumbaba Caddesi'nde kafe (Google: kafe). Tabelasında &ldquo;Dessert &amp; Coffee&rdquo; yazıyor."; adres='Kumbaba Mah., Kumbaba Cd. No:34, 34980 Şile/İstanbul'; foto=@(@{src='kafes-xl.jpeg'; alt='Kafes XL dış cephesi ve önündeki küçük yeşil araç'}) }
+ 'gloria-jeans'   = @{ ad="Gloria Jean's Coffees"; kat='kahve'; kisa='Kahve zinciri, Kumbaba Caddesi'; acik="Kahve zinciri Gloria Jean's Coffees'in Şile şubesi (Google: kahve dükkanı), Kumbaba Caddesi'nde."; adres='Kumbaba Mah., Kumbaba Cd. No:32A, 34980 Şile/İstanbul'; foto=@(@{src='kumbaba-gloria.jpeg'; alt="Gloria Jean's Coffees Şile şubesinin tabelası ve vitrini"}) }
+ 'green'          = @{ ad='Green Food &amp; Drink'; kat='restoran'; kisa='Restoran (Google: eklektik restoran)'; acik="Üsküdar Caddesi'nde yeme-içme mekanı. Google'da &ldquo;eklektik restoran&rdquo; olarak listeleniyor."; adres='Çavuş Mah., Üsküdar Cd. No:263, 34980 Şile/İstanbul'; foto=@(@{src='green.jpeg'; alt='Green Food &amp; Drink tabelası ve camlı terası'}) }
+ 'amade'          = @{ ad='Amade'; kat='restoran'; kisa='Pide, kebap, lahmacun'; acik="Pide, kebap ve lahmacun salonu (Google: et yemekleri restoranı). Tabelasında &ldquo;odun ateşinde gerçek lezzet&rdquo; yazıyor."; adres='Kumbaba Mah., Kumbaba Cd. No:48, 34980 Şile/İstanbul'; foto=@(@{src='amade.jpeg'; alt='Amade pide kebap lahmacun salonunun tabelası ve önü'}) }
+ 'umut-kebap'     = @{ ad='Umut Kebap'; kat='restoran'; kisa='Kebap, pide, lahmacun'; acik="İstanbul–Şile yolu üzerinde kebap, pide ve lahmacun salonu (Google: kebap restoranı)."; adres='Ahmetli Mah., İstanbul Şile Yolu No:318, 34980 Şile/İstanbul'; foto=@(@{src='umut-kebap.jpeg'; alt='Umut Kebap pide lahmacun salonu, yol kenarından'}) }
+ 'sira-ocakbasi'  = @{ ad="Şi'Ra Ocakbaşı"; kat='restoran'; kisa='Ocakbaşı, liman yakını'; acik="Şile limanına yakın Liman Sokak'ta ocakbaşı (Google: barbekü restoranı)."; adres='Hacı Kasım Mah., Liman Sk. No:14, 34980 Şile/İstanbul'; foto=@(@{src='sira-ocakbasi.jpeg'; alt="Şi'Ra Ocakbaşı'nın ferforje giriş kapısı ve tabelası"}) }
+ 'iki-1a-kafasi'  = @{ ad='İki 1A Kafası Pub'; kat='pub'; kisa='Pub, Kumbaba Caddesi'; acik="Kumbaba Caddesi'nde pub (Google: pub)."; adres='Kumbaba Mah., Kumbaba Cd. No:30, 34980 Şile/İstanbul'; foto=@(@{src='iki-1a-kafasi.jpeg'; alt='İki 1A Kafası Pub dış cephesi ve duvar resimleri'}) }
+ 'eksi-limon'     = @{ ad='Ekşi Limon'; kat='pub'; kisa='Pub, Kumbaba Caddesi'; acik="Kumbaba Caddesi'nde pub (Google: pub)."; adres='Kumbaba Mah., Kumbaba Cd. No:35, 34980 Şile/İstanbul'; foto=@(@{src='eksi-limon.jpeg'; alt='Ekşi Limon tabelası ve yeşil tenteli önü'}) }
+ 'amara'          = @{ ad='Amara'; kat='pub'; kisa='Lounge, teras, ocakbaşı'; acik="Fener Caddesi'nde; tabelasında lounge, teras ve ocakbaşı bölümleri yazıyor (Google: Türk restoranı)."; adres='Balibey Mah., Fener Cd. No:3, 34980 Şile/İstanbul'; foto=@(@{src='amara.jpeg'; alt='Amara girişi ve lounge, teras, ocakbaşı tabelası'}) }
+ 'snack-point'    = @{ ad='Snack Point'; kat='hizli'; kisa='Fast food, Kumbaba Caddesi'; acik="Kumbaba Caddesi'nde fast food lokantası (Google: fast food lokantası)."; adres='Kumbaba Mah., Kumbaba Cd. No:36/1, 34980 Şile/İstanbul'; foto=@(@{src='snack-point.jpeg'; alt='Snack Point turuncu tenteli dükkanı'}) }
+ 'dominos'        = @{ ad="Domino's Pizza"; kat='hizli'; kisa='Pizza zinciri'; acik="Pizza zinciri Domino's'un Şile şubesi (Google: pizza restoranı), Üsküdar Caddesi'nde."; adres='Ahmetli Mah., Üsküdar Cd. No:312/1, 34983 Şile/İstanbul'; foto=@(@{src='yeni-dominos.jpeg'; alt="Domino's Pizza Şile şubesinin binası"}) }
+ 'balkon-burger'  = @{ ad='Balkon Burger'; kat='hizli'; kisa='Hamburger, okula en yakın'; acik="Kumbaba Caddesi'nde hamburger restoranı (Google: hamburger restoranı). Rehberdeki mekanlar içinde okula en yakını."; adres='Kumbaba Mah., Kumbaba Cd. No:119, 34734 Şile/İstanbul'; foto=@(); ek=$true }
+ 'sile-feneri'    = @{ ad='Şile Feneri'; kat='gezi'; kisa='Tarihi deniz feneri'; acik="Şile'nin simgesi olan siyah-beyaz çizgili deniz feneri (Google: tarihi yer), Fener Caddesi'nde. Fener alanında Şile Belediyesi'nin sosyal tesisi var."; adres='Balibey Mah., Fener Cd., 34980 Şile/İstanbul'; foto=@(@{src='sile-feneri.jpeg'; alt='Siyah-beyaz çizgili Şile Feneri'}, @{src='sile-feneri-kopru.jpeg'; alt='Yamaçtan Şile sahili ve uzakta Şile Kalesi'; cap='Yamaçtan sahil; uzakta Şile Kalesi'}, @{src='sile-feneri-tesis.jpeg'; alt='Şile Belediyesi Sosyal Tesisleri kafe binası, çam ağaçları arasında'; cap='Fener alanındaki Şile Belediyesi Sosyal Tesisleri'}) }
+ 'sile-kalesi'    = @{ ad='Şile Kalesi'; kat='gezi'; kisa='Tarihi kale, liman karşısı'; acik="Şile limanının karşısındaki kayalık adacıkta tarihi kale (Google: tarihi yer)."; adres='Hacı Kasım Mah., İskele No:4, 34980 Şile/İstanbul'; ek=$true; foto=@(
+      @{src='ek/sile-kalesi-1.jpg'; alt='Şile limanı, tekneler ve kayalık adacık üzerindeki Şile Kalesi'; kredi='<a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi.jpg">Fatih Ahıskalı</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons'},
+      @{src='ek/sile-kalesi-2.jpg'; alt='Kumsaldan görülen Şile Kalesi ve deniz'; cap='Kumsaldan kale'; kredi='<a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_kalesi_1.jpg">Justinianus</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons'}) }
+ 'king-ciftligi'  = @{ ad='King Çiftliği'; kat='gezi'; kisa='Tatil çiftliği, atlar'; acik="Karamandere'de tatil çiftliği (Google: tatil çiftliği). Fotoğrafta ahırdaki atlar görülüyor."; adres='Karamandere Mah., Evrim Cd. No:55, 34983 Şile/İstanbul'; foto=@(@{src='king-ciftligi.jpeg'; alt="King Çiftliği'nde ahırdan başını uzatan siyah atlar"}) }
+ 'casa-lavanda'   = @{ ad='Casa Lavanda'; kat='ozel'; kisa='Michelin yıldızlı restoran, butik otel'; acik="Ulupelit'te butik otel ve restoran. Restoranı Michelin Rehberi'nde bir yıldız ve Yeşil Yıldız ile listeleniyor."; adres='Ulupelit Mah., Seçilmiş Sok. No:2, 34980 Şile/İstanbul'; uyari='💸 Öğrenci bütçesine göre pahalı. Mezuniyet, doğum günü gibi özel günler için düşünülebilir.'; kaynak='<a href="https://guide.michelin.com/tr/tr/istanbul-province/istanbul/restaurant/casa-lavanda">Michelin Rehberi: Casa Lavanda</a>'; foto=@(@{src='casa-lavanda.jpeg'; alt="Casa Lavanda'nın taş binası, ahşap panjurları ve bahçe terası"}) }
+ 'atv-safari'     = @{ ad='Şile ATV Safari Saklıgöl'; kat='ozel'; kisa='ATV turu, Saklıgöl'; acik="Karamandere'deki Saklıgöl'de ATV safari. Google kartındaki konum notu: &ldquo;Saklıgöle geldiğinizde otoparkın üst tarafında ATVleri görebilirsiniz.&rdquo;"; adres="Saklıgöl otoparkının üst tarafı, Karamandere Mah., 34980 Şile/İstanbul"; uyari='🏍️ Grupla gidilecek bir aktivite. Fiyat ve çalışma saatlerini gitmeden önce telefonla sor.'; ek=$true; foto=@(@{src='ek/sakligol-1.jpg'; alt='Ormanla çevrili Saklıgöl ve kıyıdaki çardaklar (ATV alanı değil, gölün kendisi)'; kredi='Saklıgöl (ATV alanının bulunduğu göl): <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Sakl%C4%B1g%C3%B6l_01.jpg">Justinianus</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons'}) }
+ 'kilimli-koyu'   = @{ ad='Kilimli Koyu Trekking Parkuru'; kat='ozel'; kisa='Doğa yürüyüşü rotası'; acik="Bucaklı'da, Google'da &ldquo;Kilimli Koyu Trekking Parkuru&rdquo; olarak kayıtlı yürüyüş rotası. Kampüsten uzak; günübirlik aktivite olarak planlanmalı."; adres='Bucaklı Mah., 34980 Şile/İstanbul'; uyari='🥾 Uzak bir doğa rotası: gün ışığında, grupla ve uygun ayakkabıyla git; su ve telefon şarjı yanında olsun.'; ek=$true; foto=@() }
+ 'hacili-selalesi'= @{ ad='Hacılı Şelalesi'; kat='ozel'; kisa='Şelale, doğa gezisi'; acik="Hacıllı'da, Google'da &ldquo;Hacılı şelalesi&rdquo; olarak kayıtlı şelale. Kampüsten uzak; günübirlik doğa gezisi olarak planlanmalı."; adres='Hacıllı Mah., 34983 Şile/İstanbul'; uyari='🥾 Uzak bir doğa noktası: gün ışığında, grupla ve uygun ayakkabıyla git.'; ek=$true; foto=@() }
+}
+
+function Ust($kok, $menu) {
+@"
+  <a class="atla" href="#icerik">İçeriğe geç</a>
+
+  <header class="ust">
+    <div class="kapsayici">
+      <a class="logo" href="${kok}index.html">🌊 Şile <span>Rehberi</span></a>
+      <nav aria-label="Menü">
+        <ul class="menu">
+$menu
+        </ul>
+      </nav>
+    </div>
+  </header>
+"@
+}
+
+function Kaydet($yol, $icerik) { [IO.File]::WriteAllText($yol, $icerik, (New-Object Text.UTF8Encoding $false)) }
+
+# ================= MEKAN SAYFALARI =================
+foreach ($k in $MEKANLAR.Keys) {
+  $m = $MEKANLAR[$k]; $gg = $g.$k; $r = $rot[$k]; $kat = $KATEGORI[$m.kat]
+  $puan = Puan $gg.puan; $oran = [math]::Round([double]$gg.puan / 5 * 100)
+  $yorum = $gg.yorum
+  $harita = "https://maps.google.com/maps?cid=$($gg.cid)&amp;hl=tr&amp;output=embed"
+  $ac = "https://www.google.com/maps/search/?api=1&amp;query=$(Urlkodla ($gg.ad))&amp;query_place_id=$($gg.placeid)"
+  $yorumlar = "https://search.google.com/local/reviews?placeid=$($gg.placeid)&amp;hl=tr"
+  $tarif = { param($mod) "https://www.google.com/maps/dir/?api=1&amp;origin=$BASLANGIC&amp;destination=$(Urlkodla ($gg.ad))&amp;destination_place_id=$($gg.placeid)&amp;travelmode=$mod" }
+  $araba = [int]$r.araba_dk; $arabaKm = Virgul $r.araba_km
+  $yuru = [int]$r.yuru_dk; $yuruKm = Virgul $r.yuru_km
+  $durakAd, $durakKod, $null = $r.durak.Split('|')
+  $hat = @(Hatlar $durakKod)
+  $tr=[Globalization.CultureInfo]::GetCultureInfo('tr-TR'); $durakAdTR = $tr.TextInfo.ToTitleCase($durakAd.ToLower($tr))
+  $dakDur = [int]$r.duraktan_dk; $mDur = [int]$r.duraktan_m
+  $otobus = [int]$r.otobus_dk
+  $toplamOtobus = $otobus + $dakDur
+
+  # --- Görsel
+  if ($m.foto.Count -gt 0) {
+    $f = $m.foto[0]
+    $kredi = if ($f.kredi) { "Fotoğraf: $($f.kredi)" } else { 'Fotoğraf: proje ekibi' }
+    $gorsel = "<figure>`n        <img src=`"../resimler/$($f.src)`" alt=`"$($f.alt)`">`n        <figcaption>$kredi</figcaption>`n      </figure>"
+  } else {
+    $gorsel = "<figure>`n        <div class=`"gorsel-yok`" role=`"img`" aria-label=`"Görsel yok`">📷 Fotoğraf yok<br><span class=`"dogrulanacak`">[DOĞRULANACAK: fotoğraf eklenecek]</span></div>`n      </figure>"
+  }
+
+  # --- Ulaşım
+  $hatHtml = ($hat | % { "<span class=`"hat`">$_</span>" }) -join ' '
+  $hatMetin = if ($hat.Count -gt 1) { "$hatHtml otobüslerinden birine" } else { "$hatHtml otobüsüne" }
+  if ($mDur -le 1500) {
+    $ekNot = ''
+    if ($TERMINAL.ContainsKey($k)) {
+      $t = $TERMINAL[$k]
+      $ekNot = "`n          <p class=`"not`">Alternatif: <span class=`"hat`">139</span> veya <span class=`"hat`">139A</span> ile <strong>Şile Terminal</strong> durağında inip yürüyebilirsin (yaklaşık $($t[0]) m, ~$($t[1]) dk). <span class=`"tahmini`">tahmini</span></p>"
+    }
+    $yuruDaha = if ($yuru -le $toplamOtobus) { "`n          <p class=`"not`">Bu mekan için otobüs, doğrudan yürümekten daha kısa sürmüyor. Yürüyüş seçeneğine bak.</p>" } else { '' }
+    $otobusHtml = @"
+        <div class="secenek">
+          <h3>🚌 Otobüs <span class="sure">~$toplamOtobus dk + bekleme</span></h3>
+          <ol class="adimlar">
+            <li><strong>Işık Üniversitesi Kampüsü</strong> durağında (Şile yönü, durak kodu 202232) <strong>Şile yönüne</strong> giden $hatMetin bin.</li>
+            <li><strong>$(Kodla $durakAdTR)</strong> durağında in (durak kodu $durakKod). Yolculuk ~$otobus dk; ara duraklarla biraz daha uzun sürebilir. <span class="tahmini">tahmini</span></li>
+            <li>Duraktan mekana yürü: yaklaşık $mDur m, ~$dakDur dk. <span class="tahmini">tahmini</span></li>
+          </ol>
+          <p class="not">Sefer saatleri: $((@($hat) | % { "<a href=`"https://iett.istanbul/RouteDetail?hkod=$_`">İETT $_</a>" }) -join ' · ') <span class="dogrulanacak">[DOĞRULANACAK: sefer sıklığı]</span></p>$ekNot$yuruDaha
+          <p><a href="$(& $tarif 'transit')">Kampüs durağından toplu taşıma tarifini Google Maps'te aç →</a></p>
+        </div>
+
+"@
+  } else {
+    $otobusHtml = @"
+        <div class="secenek">
+          <h3>🚌 Toplu taşıma</h3>
+          <p>Kampüsten geçen <span class="hat">139</span> <span class="hat">139A</span> <span class="hat">139T</span> hatlarının en yakın durağı bu mekana yaklaşık $([math]::Round($mDur/1000,1).ToString().Replace('.',',')) km uzakta. Bu yüzden bu hatlarla pratik bir bağlantı yok. Taksi öneriyoruz.</p>
+          <p class="not">Bölgeye giden başka hat veya dolmuş: <span class="dogrulanacak">[DOĞRULANACAK]</span></p>
+          <p><a href="$(& $tarif 'transit')">Güncel toplu taşıma seçeneklerini Google Maps'te kontrol et →</a></p>
+        </div>
+"@
+  }
+  if ($yuru -le 45) {
+    $yuruYorum = if ($yuru -le 25) { 'Kampüse yakın; yürüyerek rahatça gidilebilir.' } else { 'Hava güzelse yürünebilir, ama yol uzun. Akşam dönüşlerinde otobüs veya taksi daha uygun.' }
+    $yuruHtml = @"
+        <div class="secenek">
+          <h3>🚶 Yürüyüş <span class="sure">~$yuru dk · $yuruKm km</span></h3>
+          <p>$yuruYorum</p>
+          <p><a href="$(& $tarif 'walking')">Kampüs durağından yürüyüş tarifini Google Maps'te aç →</a></p>
+        </div>
+"@
+  } else {
+    $yuruHtml = @"
+        <div class="secenek">
+          <h3>🚶 Yürüyüş</h3>
+          <p>Yürüme mesafesi değil: kampüs durağından yaklaşık $yuruKm km (~$yuru dk). <span class="tahmini">tahmini</span></p>
+        </div>
+"@
+  }
+
+  # --- Telefon
+  $telLi = ''
+  if ($gg.tel -and $gg.tel -ne 'null') {
+    $telHref = '+90' + (($gg.tel -replace '[^0-9]', '') -replace '^0', '')
+    $telLi = "`n          <li><span>📞</span><span><a href=`"tel:$telHref`">$($gg.tel)</a></span></li>"
+  }
+  $uyariHtml = if ($m.uyari) { "`n        <p class=`"uyari-not`">$($m.uyari)</p>" } else { '' }
+
+  # --- Galeri
+  $galeriHtml = ''
+  if ($m.foto.Count -gt 1) {
+    $items = ($m.foto | select -Skip 1 | % {
+      $kr = if ($_.kredi) { "<br>Fotoğraf: $($_.kredi)" } else { '' }
+      "          <figure>`n            <img src=`"../resimler/$($_.src)`" alt=`"$($_.alt)`" loading=`"lazy`">`n            <figcaption>$($_.cap)$kr</figcaption>`n          </figure>"
+    }) -join "`n"
+    $galeriHtml = @"
+
+      <section class="kutu" id="galeri">
+        <h2><span class="kutu-no">+</span> Fotoğraflar</h2>
+        <div class="galeri">
+$items
+        </div>
+      </section>
+"@
+  }
+
+  # --- Kaynaklar
+  $krediler = @($m.foto | ? { $_.kredi } | % { "<li>$($_.kredi)</li>" }); if (@($m.foto | ? { -not $_.kredi }).Count) { $krediler = @('<li>Mekan fotoğrafları: proje ekibi</li>') + $krediler }; $gorselKaynak = $krediler -join "`n          "
+  if (-not $gorselKaynak) { $gorselKaynak = if ($m.foto.Count) { '<li>Mekan fotoğrafları: proje ekibi</li>' } else { '<li>Fotoğraf yok</li>' } }
+  $ekKaynak = if ($m.kaynak) { "`n          <li>$($m.kaynak)</li>" } else { '' }
+
+  $menu = @"
+          <li><a href="#ulasim">Ulaşım</a></li>
+          <li><a href="#konum">Konum</a></li>
+          <li><a href="#puan">Puan</a></li>
+          <li><a href="#yorumlar">Yorumlar</a></li>
+"@
+  $html = @"
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$($m.ad) | Şile Rehberi</title>
+  <meta name="description" content="$($m.ad), Şile: Işık Üniversitesi'nden arabasız ulaşım, adres, harita, Google puanı ve yorumlar.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="kat-$($m.kat)">
+$(Ust '../' $menu)
+
+  <main id="icerik">
+  <div class="mekan-bant">
+  <div class="kapsayici">
+    <p class="ekmek"><a href="../index.html">Ana sayfa</a> › <a href="../index.html#$($m.kat)">$(Kodla $kat.ad)</a> › $($m.ad)</p>
+
+    <!-- ===== Mekan özeti ===== -->
+    <section class="mekan-ust">
+      $gorsel
+      <div class="mekan-ozet">
+        <span class="etiket">$($kat.simge) $(Kodla $kat.ad)</span>
+        <h1>$($m.ad)</h1>
+        <p>$($m.acik)</p>$uyariHtml
+        <ul class="ozet-liste">
+          <li><span>📍</span><span>$($m.adres)</span></li>$telLi
+          <li><span>🚕</span><span>Kampüs durağından arabayla ~$araba dk ($arabaKm km) <span class="tahmini">tahmini</span></span></li>
+          <li><span>⭐</span><span>Google: <strong>$puan</strong> / 5 · $yorum</span></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <div class="kapsayici">
+    <div class="mekan-icerik">
+
+      <!-- ===== 1. Ulaşım ===== -->
+      <section class="kutu" id="ulasim">
+        <h2><span class="kutu-no">1</span> Okuldan arabasız ulaşım</h2>
+        <p class="uyari-not">📍 <strong>Başlangıç noktası:</strong> kampüsün önündeki <strong>Işık Üniversitesi Kampüsü</strong> otobüs durağı (Şile yönü, durak kodu 202232). Tüm süre ve mesafeler bu duraktan hesaplanmış tahminlerdir; trafik ve bekleme dahil değildir.</p>
+
+        <div class="secenek">
+          <h3>🚕 Taksi <span class="sure">~$araba dk · $arabaKm km</span></h3>
+          <p><strong>Şile Taksi</strong> (Terminal Meydanı No:10): <a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p>
+          <p class="not">Google Haritalar'da kampüs çevresinde kayıtlı tek taksi durağı bu. Durak Şile merkezde olduğu için taksinin kampüs durağına gelmesi $TAKSI_GELIS sürer. <span class="tahmini">tahmini</span></p>
+        </div>
+$otobusHtml$yuruHtml
+      </section>
+
+      <!-- ===== 2. Konum ===== -->
+      <section class="kutu" id="konum">
+        <h2><span class="kutu-no">2</span> Konum</h2>
+        <p><strong>Adres:</strong> $($m.adres)</p>
+        <div class="harita">
+          <iframe src="$harita" title="$($m.ad) konumu, Google Haritalar" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <div class="butonlar">
+          <a class="buton" href="$ac">📍 Haritada aç</a>
+          <a class="buton buton--ikincil" href="$(& $tarif 'transit')">🧭 Kampüs durağından yol tarifi</a>
+        </div>
+      </section>
+
+      <!-- ===== 3. Google puanı ===== -->
+      <section class="kutu" id="puan">
+        <h2><span class="kutu-no">3</span> Google puanı</h2>
+        <div class="puan">
+          <span class="puan-deger">$puan</span>
+          <span class="yildizlar" style="--oran: $oran" role="img" aria-label="5 üzerinden $puan yıldız"></span>
+          <span class="puan-alt">/ 5 · <strong>$yorum</strong></span>
+        </div>
+        <p class="not">Kaynak: Google Haritalar mekan kartı. Son kontrol: $KONTROL. Puanlar zamanla değişebilir.</p>
+      </section>
+
+      <!-- ===== 4. Yorumlar ===== -->
+      <section class="kutu" id="yorumlar">
+        <h2><span class="kutu-no">4</span> Öne çıkan Google yorumları</h2>
+        <ul class="yorumlar">
+$((1..3 | % { @"
+          <li>
+            <figure class="yorum">
+              <span class="etiket etiket--google">Google yorumu</span>
+              <blockquote><p><span class="dogrulanacak">[DOĞRULANACAK: yorum $_]</span></p></blockquote>
+              <figcaption>– <span class="dogrulanacak">[DOĞRULANACAK: yorumcu adı]</span></figcaption>
+            </figure>
+          </li>
+"@ }) -join "`n")
+        </ul>
+        <a class="buton buton--ikincil" href="$yorumlar">💬 Google'daki tüm yorumları gör</a>
+      </section>
+$galeriHtml
+    </div>
+  </div>
+  </main>
+
+  <footer class="alt">
+    <div class="kapsayici alt-izgara">
+      <div>
+        <h2>Kaynaklar</h2>
+        <ul>
+          <li>Adres, telefon, konum, puan ve yorum sayısı: <a href="$ac">Google Haritalar</a> ($KONTROL)</li>$ekKaynak
+          <li>Hatlar ve duraklar: İETT (İBB açık veri servisi), <a href="https://iett.istanbul/RouteDetail?hkod=139">iett.istanbul</a></li>
+          <li>Okul adresi: <a href="https://www.isikun.edu.tr/en/contact">Işık Üniversitesi</a></li>
+          <li>Süre ve mesafe: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları (OSRM ile tahmini)</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Görseller</h2>
+        <ul>
+          $gorselKaynak
+        </ul>
+        <p class="kucuk">Bilgiler $KONTROL tarihinde kontrol edildi.</p>
+        <p class="kucuk"><a href="../index.html">← Tüm mekanlar</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+"@
+  Kaydet (Join-Path $Kok "mekanlar\$k.html") $html
+}
+
+# ================= ANA SAYFA =================
+$bolumler = foreach ($kk in $KATEGORI.Keys) {
+  $liste = $MEKANLAR.Keys | ? { $MEKANLAR[$_].kat -eq $kk }
+  $kartlar = foreach ($k in $liste) {
+    $m = $MEKANLAR[$k]; $gg = $g.$k; $r = $rot[$k]
+    $img = if ($m.foto.Count) { "<img src=`"resimler/$($m.foto[0].src)`" alt=`"$($m.foto[0].alt)`" loading=`"lazy`">" } else { "<div class=`"gorsel-yok`" role=`"img`" aria-label=`"Görsel yok`">📷 Fotoğraf yok</div>" }
+@"
+            <li class="kart">
+              $img
+              <div class="kart-govde">
+                <h3><a href="mekanlar/$k.html">$($m.ad)</a></h3>
+                <p>$($m.kisa)</p>
+                <div class="kart-alt">
+                  <span class="kart-puan">$(Puan $gg.puan)</span><span class="kart-sure">$($gg.yorum)</span><span class="kart-sure">🚕 ~$($r.araba_dk) dk</span>
+                </div>
+              </div>
+            </li>
+"@
+  }
+@"
+        <section class="kategori kat-$kk" id="$kk">
+          <h2><span class="simge" aria-hidden="true">$($KATEGORI[$kk].simge)</span> $(Kodla $KATEGORI[$kk].ad) <small>$(@($liste).Count) mekan</small></h2>
+          <ul class="kartlar">
+$($kartlar -join "`n")
+          </ul>
+        </section>
+"@
+}
+$cipler = ($KATEGORI.Keys | % { "            <li class=`"kat-$_`"><a href=`"#$_`">$($KATEGORI[$_].simge) $(Kodla $KATEGORI[$_].ad)</a></li>" }) -join "`n"
+$menu = @"
+          <li><a href="#mekanlar">Mekanlar</a></li>
+          <li><a href="#ulasim">Okuldan ulaşım</a></li>
+          <li><a href="#hakkinda">Hakkında</a></li>
+"@
+$index = @"
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Şile Rehberi | Işık Üniversitesi öğrencileri için mekanlar</title>
+  <meta name="description" content="Işık Üniversitesi Şile kampüsü öğrencileri için Şile'deki kafeler, restoranlar ve gezilecek yerler: okuldan ulaşım, konum, Google puanı ve yorumlar.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+$(Ust '' $menu)
+
+  <main id="icerik">
+    <section class="giris">
+      <div class="kapsayici">
+        <h1>Kampüsten çık, Şile'yi keşfet</h1>
+        <p>Işık Üniversitesi öğrencileri için Şile'de kahve, yemek ve gezi rehberi. Her mekanda arabasız ulaşım, konum, Google puanı ve öne çıkan yorumlar.</p>
+        <nav aria-label="Kategoriler">
+          <ul class="cipler">
+$cipler
+          </ul>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Okuldan genel ulaşım özeti -->
+    <section class="bolum bolum--deniz" id="ulasim">
+      <div class="kapsayici">
+        <div class="bolum-baslik">
+          <h2>Okuldan çıkarken</h2>
+          <p>Tüm mekan sayfalarındaki tarif ve süreler kampüs önündeki <strong>Işık Üniversitesi Kampüsü</strong> otobüs durağından başlar ve tahminidir. Okulun Şile merkezine servisi yok.</p>
+        </div>
+        <div class="bilgi-izgara">
+          <div class="bilgi bilgi--baslangic">
+            <h3><span class="simge">📍</span> Başlangıç noktası</h3>
+            <p><strong>Işık Üniversitesi Kampüsü</strong> otobüs durağı, kampüsün önü (Şile yönü, durak kodu 202232)</p>
+            <p class="not">Kampüs adresi: Meşrutiyet Mah., Üniversite Sok. No:2, 34980 Şile/İstanbul</p>
+          </div>
+          <div class="bilgi bilgi--otobus">
+            <h3><span class="simge">🚌</span> Otobüs ve dolmuş</h3>
+            <ul>
+              <li>Kampüs önündeki durak: <strong>Işık Üniversitesi Kampüsü</strong> (Şile yönü: 202232)</li>
+              <li><span class="hat">139</span> Üsküdar–Şile, <span class="hat">139A</span> Üsküdar–Şile/Ağva, <span class="hat">139T</span> Tepeüstü–Şile. Üçü de Kumbaba'dan geçip Şile merkeze gider.</li>
+              <li>Şile Merkez – Kampüs – Çekmeköy Metro arasında kooperatif dolmuşları çalışır.</li>
+            </ul>
+            <p class="not">Sefer saatleri: <a href="https://iett.istanbul/RouteDetail?hkod=139">iett.istanbul</a> <span class="dogrulanacak">[DOĞRULANACAK: sefer sıklığı]</span></p>
+          </div>
+          <div class="bilgi bilgi--taksi">
+            <h3><span class="simge">🚕</span> Taksi</h3>
+            <p><strong>Şile Taksi</strong>, Terminal Meydanı No:10<br><a href="tel:+902167112127"><strong>0216 711 21 27</strong></a></p>
+            <p class="not">Google Haritalar'da kampüs çevresinde kayıtlı tek taksi durağı. Kampüs durağına gelişi $TAKSI_GELIS. <span class="tahmini">tahmini</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mekanlar -->
+    <section class="bolum" id="mekanlar">
+      <div class="kapsayici">
+        <div class="bolum-baslik">
+          <h2>Mekanlar</h2>
+          <p>$($MEKANLAR.Count) mekan, $($KATEGORI.Count) kategori. Karta tıkla: ulaşım, harita, puan ve yorumlar.</p>
+        </div>
+$($bolumler -join "`n")
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt" id="hakkinda">
+    <div class="kapsayici alt-izgara">
+      <div>
+        <h2>Hakkında</h2>
+        <p>Bu site, Işık Üniversitesi web tasarım dersi için hazırlanmış bir öğrenci projesidir. Google puanları ve yorum sayıları $KONTROL tarihinde Google Haritalar'dan alındı ve zamanla değişebilir. Sarı kesik çerçeveli <span class="dogrulanacak">[DOĞRULANACAK]</span> alanlar henüz teyit edilmemiş bilgilerdir.</p>
+        <p class="kucuk">Süreler © OpenStreetMap katkıcıları verisiyle hesaplanmış tahminlerdir. Hat ve durak bilgisi: İETT.</p>
+      </div>
+      <div>
+        <h2>Görseller</h2>
+        <ul>
+          <li>Mekan fotoğrafları: proje ekibi</li>
+          <li>Şile Kalesi: <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi.jpg">Fatih Ahıskalı</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
+          <li>Saklıgöl: <a href="https://commons.wikimedia.org/wiki/File:%C5%9Eile_Sakl%C4%B1g%C3%B6l_01.jpg">Justinianus</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr">CC BY-SA 4.0</a>, Wikimedia Commons</li>
+        </ul>
+        <h2>Kaynaklar</h2>
+        <ul>
+          <li><a href="https://www.isikun.edu.tr/en/contact">Işık Üniversitesi iletişim ve ulaşım</a></li>
+          <li><a href="https://iett.istanbul/RouteDetail?hkod=139">İETT 139 hattı</a></li>
+          <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+"@
+Kaydet (Join-Path $Kok 'index.html') $index
+"Üretildi: $($MEKANLAR.Count) mekan + index"
