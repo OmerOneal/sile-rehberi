@@ -19,7 +19,7 @@ DOGRULAMA.md        her veri alanının değeri, kaynağı ve kontrol tarihi
 araclar/            sitenin parçası DEĞİL: sayfa üretici ve verisi
   uret.ps1          index.html + mekanlar/*.html'i veri/'den yeniden üretir
   rotalar.ps1       veri/rotalar.csv'yi OSRM ile yeniden hesaplar
-  veri/             google.json (Google kartları), iett.csv (İETT durakları), rotalar.csv
+  veri/             google.json (Google kartları), iett.csv (İETT durakları), rotalar.csv, yorumlar.csv (elle kopyalanan Google yorumları, | ile ayrılmış)
 ```
 
 - HTML sayfalarını elle değil `araclar/uret.ps1` ile değiştir (`powershell -ExecutionPolicy Bypass -File araclar\uret.ps1`); elle yapılan değişiklik bir sonraki üretimde silinir. .ps1 dosyaları UTF-8 **BOM'lu** kalmalı (Windows PowerShell 5.1 Türkçe karakter).

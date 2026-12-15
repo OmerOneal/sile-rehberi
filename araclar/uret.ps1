@@ -9,6 +9,8 @@ $web = Join-Path $PSScriptRoot 'veri'
 $g = Get-Content -Raw -Encoding UTF8 "$web\google.json" | ConvertFrom-Json
 $rot = @{}; Import-Csv "$web\rotalar.csv" -Encoding UTF8 | % { $rot[$_.mekan] = $_ }
 $iett = Import-Csv "$web\iett.csv" -Encoding UTF8 | ? { $_.yon -eq 'G' }
+# Google yorumları: elle kopyalanır (| ile ayrılmış). Metni boş satır sayfada [DOĞRULANACAK] kalır.
+$ALINTI = @{}; Import-Csv "$web\yorumlar.csv" -Encoding UTF8 -Delimiter '|' | ? { $_.metin -and $_.metin.Trim() } | % { $ALINTI["$($_.mekan)#$($_.sira)"] = $_ }
 $KONTROL = '15.12.2026'
 $BASLANGIC = '41.168286,29.558893'   # IŞIK ÜNİVERSİTESİ KAMPÜSÜ durağı, Şile yönü (202232), İETT koordinatı
 $TAKSI_GELIS = '~9 dk (10,3 km)'       # Şile Taksi (Terminal Meydanı) -> başlangıç durağı, OSRM
@@ -73,6 +75,30 @@ $menu
 "@
 }
 
+function YorumKart($k, $i) {
+  $y = $ALINTI["$k#$i"]
+  if (-not $y) {
+    $alinti = "<span class=`"dogrulanacak`">[DOĞRULANACAK: yorum $i]</span>"
+    $alt = "– <span class=`"dogrulanacak`">[DOĞRULANACAK: yorumcu adı]</span>"
+    $yildiz = ''
+  } else {
+    $alinti = "&ldquo;$(Kodla $y.metin.Trim())&rdquo;"
+    $yazar = if ($y.yazar.Trim()) { Kodla $y.yazar.Trim() } else { 'Google kullanıcısı' }
+    $alt = "– $yazar" + $(if ($y.alindi.Trim()) { " · $($y.alindi.Trim()) tarihinde alındı" } else { '' })
+    $n = 0; [void][int]::TryParse($y.yildiz.Trim(), [ref]$n)
+    $yildiz = if ($n -ge 1 -and $n -le 5) { "`n              <span class=`"yorum-yildiz`" role=`"img`" aria-label=`"5 üzerinden $n yıldız`">$('★' * $n)$('☆' * (5 - $n))</span>" } else { '' }
+  }
+@"
+          <li>
+            <figure class="yorum">
+              <span class="etiket etiket--google">Google yorumu</span>$yildiz
+              <blockquote><p>$alinti</p></blockquote>
+              <figcaption>$alt</figcaption>
+            </figure>
+          </li>
+"@
+}
+
 function Kaydet($yol, $icerik) { [IO.File]::WriteAllText($yol, $icerik, (New-Object Text.UTF8Encoding $false)) }
 
 # ================= MEKAN SAYFALARI =================
@@ -92,6 +118,7 @@ foreach ($k in $MEKANLAR.Keys) {
   $dakDur = [int]$r.duraktan_dk; $mDur = [int]$r.duraktan_m
   $otobus = [int]$r.otobus_dk
   $toplamOtobus = $otobus + $dakDur
+  $yorumKaynak = if ((1..3 | ? { $ALINTI["$k#$_"] }).Count) { "`n          <li>Yorumlar: <a href=`"$yorumlar`">Google Haritalar yorumları</a>, kısa alıntı (alındığı tarih yorumun altında)</li>" } else { '' }
 
   # --- Görsel
   if ($m.foto.Count -gt 0) {
@@ -269,15 +296,7 @@ $otobusHtml$yuruHtml
       <section class="kutu" id="yorumlar">
         <h2><span class="kutu-no">4</span> Öne çıkan Google yorumları</h2>
         <ul class="yorumlar">
-$((1..3 | % { @"
-          <li>
-            <figure class="yorum">
-              <span class="etiket etiket--google">Google yorumu</span>
-              <blockquote><p><span class="dogrulanacak">[DOĞRULANACAK: yorum $_]</span></p></blockquote>
-              <figcaption>– <span class="dogrulanacak">[DOĞRULANACAK: yorumcu adı]</span></figcaption>
-            </figure>
-          </li>
-"@ }) -join "`n")
+$((1..3 | % { YorumKart $k $_ }) -join "`n")
         </ul>
         <a class="buton buton--ikincil" href="$yorumlar">💬 Google'daki tüm yorumları gör</a>
       </section>
@@ -291,7 +310,7 @@ $galeriHtml
       <div>
         <h2>Kaynaklar</h2>
         <ul>
-          <li>Adres, telefon, konum, puan ve yorum sayısı: <a href="$ac">Google Haritalar</a> ($KONTROL)</li>$ekKaynak
+          <li>Adres, telefon, konum, puan ve yorum sayısı: <a href="$ac">Google Haritalar</a> ($KONTROL)</li>$yorumKaynak$ekKaynak
           <li>Hatlar ve duraklar: İETT (İBB açık veri servisi), <a href="https://iett.istanbul/RouteDetail?hkod=139">iett.istanbul</a></li>
           <li>Okul adresi: <a href="https://www.isikun.edu.tr/en/contact">Işık Üniversitesi</a></li>
           <li>Süre ve mesafe: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları (OSRM ile tahmini)</li>
