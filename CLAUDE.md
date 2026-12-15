@@ -3,7 +3,7 @@
 Işık Üniversitesi (Şile kampüsü) öğrencileri için Şile'deki mekanları tanıtan rehber site. Üniversite web tasarım dersi projesi. Site dili: Türkçe.
 
 ## Kısıtlar
-- HTML + CSS + düz JavaScript. Framework, build aracı, harici kütüphane veya harici font YOK. JS kapalıyken bütün içerik görünür kalır: JS'in eklediği kontroller ve kutular HTML'de `hidden` gelir, JS açar. Canlı veri gelmezse kutu gizli kalır, uydurma değer gösterilmez. Dış kaynaktan gelen metin `innerHTML`'e yazılmaz.
+- HTML + CSS + düz JavaScript. Framework, build aracı, harici kütüphane veya CDN'den font YOK. Fontlar `fonts/` klasörüne gömülü (OFL lisanslı woff2): başlık/düğme Big Shoulders Display ("liman tabelası" dili: keskin köşe, büyük harf, sert gölge), metin Atkinson Hyperlegible Next. JS kapalıyken bütün içerik görünür kalır: JS'in eklediği kontroller ve kutular HTML'de `hidden` gelir, JS açar. Canlı veri gelmezse kutu gizli kalır, uydurma değer gösterilmez. Dış kaynaktan gelen metin `innerHTML`'e yazılmaz.
 - GitHub Pages'te çalışacak statik yapı. Göreli yollar kullan; dosya adları küçük harf, Türkçe karakter ve boşluk içermesin (GitHub Pages büyük/küçük harfe duyarlı).
 - Responsive (mobil öncelikli).
 - Tek ortak CSS dosyası: `css/style.css`. Tüm mekan sayfaları aynı şablonu paylaşır.
@@ -12,6 +12,7 @@ Işık Üniversitesi (Şile kampüsü) öğrencileri için Şile'deki mekanları
 ```
 index.html          ana sayfa (kategoriler + mekan kartları)
 css/style.css       ortak stil
+fonts/              gömülü fontlar (latin + latin-ext woff2) ve OFL lisans metinleri
 js/hesap.js         DOM'suz saf hesaplar (arama, sıralama, sefer saati, hava özeti); testleri araclar/test/
 js/site.js          ana sayfa arama/filtre/sıralama + "sıradaki kalkış / son dönüş" kutusu
 js/canli.js         canlı veri (Open-Meteo hava); ileride canlı otobüs için aracı sunucu buraya
